@@ -23,8 +23,8 @@ a{color:var(--ink)}:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <body>
 <style>
 #body{position:fixed;inset:0 0 calc(63px + env(safe-area-inset-bottom));padding:0;overflow:hidden;background:radial-gradient(120% 70% at 50% 34%,#39415c,#181b27 62%,#0e0f14)}
-#bstage{position:absolute;inset:0}.bh{position:absolute;inset:0 0 auto;padding:16px 16px 0;pointer-events:none;transition:opacity .3s}.bh h1{font-size:34px}.bh p{color:#cdd1e0}#body .vw{top:16px}
-.mus{position:absolute;inset:auto 0 12px;display:flex;gap:8px;overflow-x:auto;padding:2px 16px;scrollbar-width:none;transition:opacity .3s,transform .3s}.mus button{flex:none;background:#1f2330e6;border:1px solid #3a4157;border-radius:99px;padding:0 16px}
+#bstage{position:absolute;inset:0}.bh{position:absolute;inset:0 0 auto;padding:16px 16px 0;pointer-events:none;transition:opacity .3s}.bh h1{font-size:clamp(26px,8.4vw,34px)}.bh{padding-right:78px}.bh p{color:#cdd1e0}#body .vw{top:16px}
+.mus{position:absolute;inset:auto 0 12px;display:flex;gap:8px;overflow-x:auto;padding:2px 16px;scrollbar-width:none;justify-content:safe center;transition:opacity .3s,transform .3s}.mus button{flex:none;background:#1f2330e6;border:1px solid #3a4157;border-radius:99px;padding:0 16px}
 #body.open .bh,#body.open .mus{opacity:0;pointer-events:none}#body.open .mus{transform:translateY(20px)}
 .pin{position:absolute;left:0;top:0;pointer-events:none;opacity:0;transition:opacity .35s .25s;will-change:transform}#body.open .pin{opacity:1}.pin::before{content:"";position:absolute;width:12px;height:12px;margin:-6px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px #ff446766}.pin::after{content:"";position:absolute;width:44px;height:44px;margin:-22px;border-radius:50%;border:2px solid #ff8aa0;animation:ring 1.8s ease-out infinite}@keyframes ring{from{transform:scale(.3);opacity:1}to{transform:scale(1.15);opacity:0}}
 .pin i{position:absolute;width:46px;height:2px;background:#fff;transform-origin:0 50%;transform:rotate(-140deg)}.pin b{position:absolute;right:35px;bottom:30px;white-space:nowrap;background:#fff;color:#14151c;border-radius:99px;padding:5px 13px;font-size:15px}.pin.r i{transform:rotate(-40deg)}.pin.r b{right:auto;left:35px}
@@ -33,12 +33,12 @@ a{color:var(--ink)}:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .pts{display:flex;gap:8px;overflow-x:auto;padding:10px 16px;flex:none;scrollbar-width:none}.pts button{flex:none;background:var(--card2);border-radius:99px;padding:0 15px;font-size:15px}.pts [aria-pressed=true]{background:var(--hot);color:#22000a}
 #shl{overflow-y:auto;overscroll-behavior:contain;padding:0 16px 24px;flex:1}#shl h3{font-size:19px;margin:16px 0 2px}#shl h3:first-child{margin-top:4px}#shl h3+p{color:var(--mute);font-size:15px;margin-bottom:10px}.goal{display:flex;gap:12px;align-items:center;margin-top:18px;color:#cdd1e0;font-size:15px}.goal div{flex:none;width:92px;height:8px;border-radius:9px;background:var(--card2);overflow:hidden}.goal i{display:block;height:100%;background:var(--hot)}
 .sheet .mv{background:#1e212d}#body.open .mv{animation:up .45s both cubic-bezier(.2,.9,.25,1)}@keyframes up{from{opacity:0;transform:translateY(22px)}}
-@media(min-width:820px){.sheet,.sheet.full{inset:14px 14px 14px auto;width:430px;height:auto;border-radius:26px;transform:translateX(108%)}.bar2{visibility:hidden;min-height:14px}#shl .must{grid-template-columns:1fr}#body.open .vw{right:460px}}
-@media(max-height:480px){.sheet{height:100%;left:46%;border-radius:20px 0 0 0}.bh p{display:none}#body.open .vw{right:55%}}
+@media(min-width:820px){.sheet,.sheet.full{inset:14px 14px 14px auto;width:clamp(370px,30vw,540px);height:auto;border-radius:26px;transform:translateX(108%)}.bar2{visibility:hidden;min-height:14px}#shl .must{grid-template-columns:1fr}#body.open .vw{right:calc(clamp(370px,30vw,540px) + 28px)}#body .vw{justify-items:end}.bh h1{font-size:40px}.bh{padding:22px 24px 0}#body .vw{top:20px;right:20px}}
+@media(max-height:480px){.sheet,.sheet.full{inset:0 0 0 46%;width:auto;height:100%;left:46%;border-radius:20px 0 0 0}.bh p{display:none}#body.open .vw{right:55%}}
 </style>
 <main id="body"><div id="bstage"></div><div class="bh"><h1>Choose a muscle</h1><p>Tap her body, or drag to turn</p></div>
  <div class="pin" id="pin" aria-hidden="true"><i></i><b id="pinb"></b></div>
- <div class="vw" role="group" aria-label="View"><button data-t="90">Front</button><button data-t="0">Side</button><button data-t="-90">Back</button></div>
+ <div class="vw" role="group" aria-label="View"><button data-t="90">Front</button><button data-t="0">Side</button><button data-t="-90">Back</button><button id="fit" hidden>Whole body</button></div>
  <div class="mus" id="mus" role="group" aria-label="Choose a muscle"></div>
  <section class="sheet" id="sheet" aria-labelledby="shn"><div class="grab" id="grab"><button class="bar2" id="exp" aria-label="Make the list bigger or smaller"></button><div class="shh"><div><h2 id="shn"></h2><p id="shd"></p></div><button id="shx" aria-label="Close">×</button></div></div><div class="pts" id="pts" role="group" aria-label="Part of the muscle"></div><div id="shl"></div></section></main>
 
@@ -50,7 +50,7 @@ h1{font-size:clamp(34px,9vw,48px)}.hero p{color:#cdd1e0}.row{display:flex;gap:10
 .step{display:flex;align-items:center;background:var(--card2);border-radius:14px}.step button{width:44px;font-size:22px}.step span{min-width:54px;text-align:center;font-weight:600}
 .opt2{display:flex;gap:18px;margin-top:8px}.opt2 label{display:flex;gap:9px;align-items:center;min-height:36px;color:#cdd1e0}input[type=checkbox]{width:22px;height:22px;accent-color:var(--hot)}
 .now{position:absolute;top:14px;left:16px;font-weight:600;background:#0e0f14b0;border-radius:99px;padding:5px 12px;font-size:14px}
-@media(max-width:350px){.row .go{font-size:16px}.step button{width:38px}}@media(min-width:760px){.hero{height:520px}#hero{inset:0 0 0 30%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 40%);mask-image:linear-gradient(90deg,transparent,#000 40%)}.hero .t{width:46%;background:none;padding-bottom:28px}}
+@media(max-width:350px){.row .go{font-size:16px}.step button{width:38px}}@media(min-width:760px){.hero{height:520px}#hero{inset:0 0 0 40%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 20%);mask-image:linear-gradient(90deg,transparent,#000 20%)}.hero .t{width:44%;background:none;padding-bottom:28px}}
 </style>
 <main id="today" hidden><div class="w">
  <div class="pick" id="pick" role="group" aria-label="Choose your workout"></div>
@@ -127,6 +127,7 @@ dialog{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-hei
 .ctl{position:sticky;bottom:0;background:var(--bg);display:grid;grid-template-columns:1fr 1.8fr 1fr;gap:8px;padding:10px 16px max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}.ctl button{border-radius:14px;min-height:56px;background:var(--card2)}.ctl .m{background:var(--hot);color:#22000a;font-size:18px}
 @media(max-height:480px) and (orientation:landscape){.p{max-width:none;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr auto}.bar{grid-column:1/-1}.st{grid-row:2/4;height:calc(100vh - 4px)}.info{height:calc(100vh - 83px);overflow:auto}#time{font-size:50px}.info h2{font-size:24px}}
 @media(max-width:350px){.info h2{font-size:24px}}
+@media(min-width:900px) and (min-height:481px){.p{max-width:none;height:100%;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(400px,1fr);grid-template-rows:auto minmax(0,1fr) auto}.bar{grid-column:1/-1}.st{grid-row:2/4;height:auto}.info{overflow:auto;padding:28px 32px}.info h2{font-size:36px}.ctl{padding-inline:32px}.top{padding:16px}.vw{right:20px;top:80px}.cue{padding:50px 24px 22px;font-size:20px}#txt{font-size:17px}}
 </style>
 <dialog id="dlg" aria-labelledby="nm"><div class="p"><div class="bar"><i id="pb"></i></div>
  <div class="st"><div class="top"><button id="x">Close</button><span id="pos"></span><button id="opt"></button></div><div id="big"></div>
