@@ -132,7 +132,7 @@ const Coach=(()=>{
   for(let i=0;i<n;i++){const x=Math.abs(p[i*3]),y=p[i*3+1],z=p[i*3+2];let a=9,b=9,k=-1;MK.forEach((m,j)=>{const isArm=/^(bi|tri|fore)$/.test(m);if(isArm&&arm[i]<.5||!isArm&&m!='delt'&&arm[i]>.75)return;const q=MAP[m](x,y,z);if(q<a){b=a;a=q;k=j}else if(q<b)b=q});own[i]=k;d1[i]=a;d2[i]=b;A.array[i*2]=1-ss(.90,1.12,a);A.array[i*2+1]=1-ss(0,.20,b-a)}
   A.needsUpdate=true;return mp={own,d1,d2}}
  function glow(h,k){const m=mapOf(h),a=h.geo.attributes.hot,j=MK.indexOf(k),p=h.geo.attributes.position.array;for(let i=0;i<a.count;i++)a.array[i]=j>=0&&m.own[i]==j?(1-ss(.86,1.10,m.d1[i]))*ss(-.02,.12,m.d2[i]-m.d1[i]):0;a.needsUpdate=true}
- function pick(h,x,y,z,onArm){let a=1.35,k='';for(const m of MK){const isArm=/^(bi|tri|fore)$/.test(m);if(isArm!=onArm&&m!='delt')continue;const q=MAP[m](Math.abs(x),y,z);if(q<a){a=q;k=m}}return k}
+ function pick(h,x,y,z,onArm){if(y>1.39)return'';let a=2.6,k='';for(const m of MK){const isArm=/^(bi|tri|fore)$/.test(m);if(isArm!=onArm&&m!='delt')continue;const q=MAP[m](Math.abs(x),y,z);if(q<a){a=q;k=m}}return k}
  function heat(h,e){const a=h.geo.attributes.hot,p=h.geo.attributes.position.array,m=(e.mz||[]).map(z=>MZ[z]).filter(Boolean);for(let i=0;i<a.count;i++){const x=Math.abs(p[i*3]),y=p[i*3+1],z=p[i*3+2];let b=0;for(const f of m)b=Math.max(b,1-ss(.72,1.12,f(x,y,z)));a.array[i]=b}a.needsUpdate=true}
  return{at,pose,prep,apply,Tail,heat,glow,pick,R,K,P2,v};
 })();

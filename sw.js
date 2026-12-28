@@ -1,4 +1,4 @@
-const C='gym-6',F=['./','three.min.js','model.js','human.js','coach.js','moves.js','gear.js','stage.js','store.js','app.js','thumbs.webp','outfit.woff2','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
+const C='gym-7',F=['./','three.min.js','model.js','human.js','coach.js','moves.js','gear.js','stage.js','store.js','app.js','thumbs.webp','outfit.woff2','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!=C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 // saved copy first, so it opens with no signal; refresh the copy in the background
