@@ -26,16 +26,23 @@ const Human=(()=>{
  else if(vPart<4.5){c=TRIM*.8;rough=.6;if(P.z>.075&&P.z<.13&&P.y>.045)c*=.72+.28*step(.45,fract(P.z*70.));}
  else if(vPart<5.5){c=vec3(.80);rough=.7;}
  else c=TRIM;
- /* muscle map: a plain suit with every muscle drawn on it; the chosen one glows */
  if(uMap>.5&&vPart<.5){
-  float slv2=(ax-.155)*.68-(P.y-1.255)*.73;float suit=smoothstep(1.352,1.346,P.y)*(1.-step(.5,vArm)*smoothstep(.383,.389,slv2));
-  float fib=.5+.5*sin((P.x*sign(P.x)*.75+P.z*.66)*620.+sin(P.y*38.)*1.1);
-  vec3 b=mix(SUIT,MUSC*(.80+.34*fib),vMap.x);b*=1.-.55*vMap.y*vMap.x;
-  c=mix(c,b,suit);rough=mix(rough,.62,suit);
+  vec3 Q=vec3(ax,P.y,P.z);bool am=vArm>.6;float a1=9.,a2=9.,g=0.,d;vec3 fd=vec3(1.,0.,0.);
+  //SHAPES
+  float slv2=(ax-.155)*.68-(P.y-1.255)*.73,suit=smoothstep(1.356,1.346,P.y)*(1.-step(.5,vArm)*smoothstep(.383,.389,slv2));
+  float m=1.-smoothstep(.98,1.08,a1),gv=smoothstep(0.,.15,a2-a1),k=dot(Q,fd);
+  float fib=.5+.5*sin(k*1150.+sin(dot(Q,fd.yzx)*70.)*.9),fb2=.5+.5*sin(k*410.+1.3);
+  vec3 b=mix(TEND,MUSC*(.70+.34*fib+.22*fb2),m*mix(.45,1.,gv));b*=1.-.42*m*(1.-gv);
+  float wave=pow(.5+.5*sin(P.y*46.-uTime*4.2),6.);
+  b=mix(b,mix(b*vec3(.20,.24,.38),SLATE,.45),uDim*(1.-g*m));
+  b=mix(b,GLOW*(.78+.30*fib)+vec3(.30,.12,.12)*wave,g*m*.93);
+  c=mix(mix(c,c*vec3(.42,.45,.60),uDim),b,suit);rough=mix(rough,mix(.56,.44,g),suit);
+  gG=g*m*suit*(.75+.35*wave);gH=suit*(m*gv*(1.-.6*a1*a1)*.0090+m*fib*.00022);
+  float sc=exp(-pow((P.y-uScan)/.022,2.));c+=GLOW*sc*.9;gG=max(gG,sc*1.2);
  }
  if(vPart<.5){hot=clamp(vHot,0.,1.)*uHot;c=mix(c,GLOW,hot*.88);}
  diffuseColor.rgb=c;`;
- const C={SKIN:'#c98f6b',LIP:'#a04d45',HAIR:'#2b1712',LEG:'#3b4270',TOP:'#d9dcea',SHOE:'#dfe2ec',TRIM:'#ff3d62',GLOW:'#ff2f4e',SUIT:'#7f869c',MUSC:'#8d4a55'},N={LIPY:1.4193,BROWY:1.507,WAIST:.955,EYEX:.0288,EYEY:1.4835};
+ const C={SKIN:'#c98f6b',LIP:'#a04d45',HAIR:'#2b1712',LEG:'#3b4270',TOP:'#d9dcea',SHOE:'#dfe2ec',TRIM:'#ff3d62',GLOW:'#ff2f4e',TEND:'#a8979a',MUSC:'#97303f',SLATE:'#39415c'},N={LIPY:1.4193,BROWY:1.507,WAIST:.955,EYEX:.0288,EYEY:1.4835};
  function make(){
   const g=new T.BufferGeometry(),p=dec(M.pos,Int16Array),n=M.n,pos=new Float32Array(n*3);for(let i=0;i<n*3;i++)pos[i]=p[i]/20000;
   g.setAttribute('position',new T.BufferAttribute(pos,3));g.setIndex(new T.BufferAttribute(dec(M.idx,Uint16Array),1));
@@ -44,10 +51,11 @@ const Human=(()=>{
   const si=g.attributes.skinIndex.array,sw=g.attributes.skinWeight.array,arm=new Float32Array(n),isA=B.map(b=>/Arm|Hand/.test(b));
   for(let i=0;i<n;i++)for(let j=0;j<4;j++)if(isA[si[i*4+j]])arm[i]+=sw[i*4+j]/255;
   g.setAttribute('arm',new T.BufferAttribute(arm,1));g.setAttribute('hot',new T.BufferAttribute(new Float32Array(n),1));
-  g.setAttribute('map2',new T.BufferAttribute(new Float32Array(n*2),2));const u={uHot:{value:0},uMap:{value:0}},defs=o=>{o.uniforms.uHot=u.uHot;o.uniforms.uMap=u.uMap;
-   o.vertexShader=o.vertexShader.replace('#include <common>','#include <common>\nattribute float part,arm,hot;attribute vec2 map2;varying vec2 vMap;varying float vPart,vArm,vHot;varying vec3 vRest;').replace('#include <begin_vertex>','#include <begin_vertex>\nvPart=part;vArm=arm;vHot=hot;vMap=map2;vRest=position;');
+  const u={uHot:{value:0},uMap:{value:0},uDim:{value:0},uTime:{value:0},uScan:{value:-1},uG:{value:Anatomy.parts.map(()=>0)}},defs=o=>{Object.assign(o.uniforms,u);
+   o.vertexShader=o.vertexShader.replace('#include <common>','#include <common>\nattribute float part,arm,hot;varying float vPart,vArm,vHot;varying vec3 vRest;').replace('#include <begin_vertex>','#include <begin_vertex>\nvPart=part;vArm=arm;vHot=hot;vRest=position;');
    let f=paint;for(const k in C)f=f.replace(new RegExp('\\b'+k+'\\b','g'),col(C[k]));for(const k in N)f=f.replace(new RegExp('\\b'+k+'\\b','g'),N[k].toFixed(4));
-   o.fragmentShader=o.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vMap;varying float vPart,vArm,vHot;varying vec3 vRest;uniform float uMap;uniform float uHot;float gHot;float gR;').replace('#include <color_fragment>',f+'gHot=hot;gR=rough;').replace('#include <roughnessmap_fragment>','float roughnessFactor=gR;').replace('#include <emissivemap_fragment>',`totalEmissiveRadiance+=${col(C.GLOW)}*gHot*.38;`)};
+   o.fragmentShader=o.fragmentShader.replace('#include <common>',`#include <common>\nvarying float vPart,vArm,vHot;varying vec3 vRest;uniform float uMap,uDim,uTime,uScan,uG[${Anatomy.parts.length}];uniform float uHot;float gHot;float gR;float gG;float gH;float cp(vec3 p,vec3 a,vec3 b){vec3 d=b-a;return length(p-a-d*clamp(dot(p-a,d)/dot(d,d),0.,1.));}`).replace('#include <color_fragment>','gG=0.;gH=0.;'+f.replace('//SHAPES',Anatomy.glsl)+'gHot=hot;gR=rough;').replace('#include <roughnessmap_fragment>','float roughnessFactor=gR;').replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+ if(uMap>.5){vec3 X=dFdx(-vViewPosition),Y=dFdy(-vViewPosition),R1=cross(Y,normal),R2=cross(normal,X);float D=dot(X,R1)*faceDirection;vec3 G=sign(D)*(dFdx(gH)*R1+dFdy(gH)*R2);normal=normalize(abs(D)*normal-G*1.25);}`).replace('#include <emissivemap_fragment>',`totalEmissiveRadiance+=${col(C.GLOW)}*gHot*.38;if(uMap>.5){float fr=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);totalEmissiveRadiance+=vec3(.16,.24,.55)*fr*(.55+.8*uDim)+${col(C.GLOW)}*gG*(.42+.5*fr);}`)};
   const mat=new T.MeshStandardMaterial({side:T.DoubleSide});mat.onBeforeCompile=defs;
   const mesh=new T.SkinnedMesh(g,mat),bones=B.map(()=>{const b=new T.Bone();b.matrixAutoUpdate=false;return b});
   mesh.bind(new T.Skeleton(bones,heads.map(h=>new T.Matrix4().makeTranslation(-h.x,-h.y,-h.z))),new T.Matrix4());mesh.bindMode='detached';mesh.frustumCulled=false;mesh.castShadow=true;mesh.receiveShadow=true;

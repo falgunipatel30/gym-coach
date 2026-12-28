@@ -48,12 +48,12 @@ const Coach=(()=>{
     const arm=()=>P[s+'Shoulder'].clone().add(rel(s+'Shoulder',s+'Arm').applyQuaternion(q[s+'Shoulder']));
     const target=S=>{
      if(planted)return[planted.clone(),null];
-     if(ao!=null)return[S.clone().addScaledVector(cu,-Math.cos(ao*D)*.43).addScaledVector(lat,Math.sin(ao*D)*.43),cf.clone().multiplyScalar(-1).addScaledVector(cu,-.3)];
+     if(ao!=null)return[S.clone().addScaledVector(e.wup?Y:cu,-Math.cos(ao*D)*.43).addScaledVector(lat,Math.sin(ao*D)*.43),cf.clone().multiplyScalar(-1).addScaledVector(cu,-.3)];
      if(p[x+'E']!=null){const h=P.Head.clone().add(v((s=='Left'?1:-1)*.092,.085,-.005).applyQuaternion(q.Head));return[h,S0(p[x+'E']).multiplyScalar(.55).addScaledVector(lat,1)]}
      if(p[x+'P']){const hp=P2(f2.h[0]+p[x+'P'][0],f2.h[1]+p[x+'P'][1]),h2=P2(...f2.h);return[v(root.x+hp[0]-h2[0],root.y+hp[1]-h2[1],root.z+z*(p.pz||e.pz||.165)),fr.clone().multiplyScalar(-1).addScaledVector(lat,.9)]}
      const T=S.clone().add(v(hv[0]*FA,-hv[1]*FA,0));T.z=p[x+'Z']!=null?root.z+z*p[x+'Z']:e.az!=null?root.z+z*e.az:S.z+z*.035;return[T,null]};
     let S=arm(),[T,pole]=target(S);
-    const el=ss(-.1,.95,v().subVectors(T,S).normalize().dot(cu))*28;
+    const el=ss(-.1,.95,v().subVectors(T,S).normalize().dot(cu))*28+(p.sh||0);
     if(el>.1){q[s+'Shoulder'].premultiply(new Q().setFromAxisAngle(cf,(s=='Left'?1:-1)*el*D));S=arm();[T,pole]=target(S)}
     P[s+'Arm']=S;
     if(!pole){const m=[(f2.s[0]+j.w[0])/2,(f2.s[1]+j.w[1])/2],b=[j.e[0]-m[0],m[1]-j.e[1]],a2=Math.atan2(j.w[1]-f2.s[1],j.w[0]-f2.s[0])/D,back=N0(a2,sd);// elbows fold away from the front of a hanging arm
@@ -94,7 +94,7 @@ const Coach=(()=>{
  const mix=(a,b,k)=>Array.isArray(a)&&b?a.map((x,i)=>x+(b[i]-x)*k):b==null?b:a+(b-a)*k;
  function prep(e){if(e.k)return;e.k=e.f.map(q=>({...e.base,...q[5]}));
   /* a value used in one phase must exist in all of them */
-  const def={tw:0,yw:0,sb:0,pb:0,hz:0,dy:0,air:0,to:e.to!=null?e.to:8,kz:e.kz!=null?e.kz:.12,fz:e.fz!=null?e.fz:.105,gz:e.fz!=null?e.fz:.105,pr:e.pr||0};
+  const def={sh:0,tw:0,yw:0,sb:0,pb:0,hz:0,dy:0,air:0,to:e.to!=null?e.to:8,kz:e.kz!=null?e.kz:.12,fz:e.fz!=null?e.fz:.105,gz:e.fz!=null?e.fz:.105,pr:e.pr||0};
   for(const k in def)if(e.k.some(p=>p[k]!=null))e.k.forEach(p=>{if(p[k]==null)p[k]=def[k]});
   e.len=e.f.reduce((a,q)=>a+q[2]+q[3],0);
   const p=e.k[e.pf||0];if(p.AT||p.BT||e.an=='f'){const o=pose(e,p,null);e.plant={A:p.AT?o.p[o.near+'Hand'].clone():null,B:p.BT?o.p[o.far+'Hand'].clone():null,fx:o.p[o.near+'Foot'].x};
@@ -102,7 +102,7 @@ const Coach=(()=>{
   e.J0=pose(e,p,e.plant);if(e.lock)e.gy=e.J0.root.y}
  function at(e,ms){prep(e);const n=e.f.length;let t=((ms%e.len)+e.len)%e.len,i=0;while(t>=e.f[i][2]+e.f[i][3]){t-=e.f[i][2]+e.f[i][3];i=(i+1)%n}
   const q=e.f[i],k=Math.min(1,t/q[2]),z=k*k*k*(k*(k*6-15)+10)*.45+(1-Math.cos(Math.PI*k))/2*.55;let p={};
-  if(e.walk)p={...e.base,...walk(ms)};else if(e.spin){const a=90-ms/1900*360;p={...e.base,A:[a,a-6],B:[a-14,a-20]}}else{const a=e.k[(i+n-1)%n],b=e.k[i];for(const y in b)p[y]=mix(a[y],b[y],z);p.u+=.6*Math.sin(ms/650)}
+  if(e.walk){p={...e.base,...walk(ms)};if(e.carry)Object.assign(p,{A:[92,88],B:[92,88]})}else if(e.spin){const a=90-ms/1900*360;p={...e.base,A:[a,a-6],B:[a-14,a-20]}}else{const a=e.k[(i+n-1)%n],b=e.k[i];for(const y in b)p[y]=mix(a[y],b[y],z);p.u+=.6*Math.sin(ms/650)}
   return{p,q,i,z,prev:e.f[(i+n-1)%n]}}
  /* natural walking cycle for the treadmill */
  function walk(ms){const c=ms/1080*2*Math.PI,g=q=>{q=(q%(2*Math.PI)+2*Math.PI)%(2*Math.PI);const sw=Math.max(0,-Math.sin(q-.25)),r=q/Math.PI,b=(x,w)=>Math.exp(-(((r-x)/w)**2)),th=84-23*Math.cos(q);return[th,th+6+50*sw**1.3,-2+34*b(1.12,.2)-15*(b(2,.16)+b(0,.14))]};
@@ -123,16 +123,6 @@ const Coach=(()=>{
  const MZ={glute:ell([.070,.805,-.085],[.080,.085,.065]),hip:ell([.165,.795,.005],[.055,.105,.075]),quad:cap([.108,.70,.085],[.128,.53,.095],.056),ham:cap([.105,.69,-.045],[.13,.52,-.022],.052),calf:cap([.145,.38,-.03],[.15,.28,-.03],.045),inner:cap([.045,.70,.03],[.085,.55,.045],.045),
   all:ell([0,1.055,.115],[.092,.135,.07]),low:ell([0,.985,.12],[.098,.075,.07]),up:ell([0,1.12,.12],[.088,.085,.07]),side:ell([.115,1.04,.055],[.055,.10,.075]),back:ell([.065,1.17,-.075],[.085,.125,.055]),chest:ell([.065,1.205,.105],[.078,.052,.07]),
   delt:ell([.185,1.245,.02],[.062,.062,.062]),bi:cap([.225,1.185,.055],[.285,1.115,.075],.036),tri:cap([.225,1.17,-.02],[.29,1.095,-.012],.036)};
- /* the muscle map covers the whole body, so its regions are fuller than the exercise glow */
- const MAP={glute:ell([.072,.805,-.085],[.092,.098,.075]),hip:ell([.165,.815,.012],[.055,.095,.080]),quad:cap([.112,.72,.075],[.128,.53,.080],.066),ham:cap([.105,.69,-.045],[.13,.52,-.022],.060),inner:cap([.045,.74,.02],[.080,.56,.03],.044),calf:cap([.143,.40,-.03],[.150,.25,-.03],.052),
-  up:ell([0,1.10,.115],[.078,.085,.07]),low:ell([0,.965,.115],[.085,.078,.07]),side:ell([.120,1.035,.045],[.052,.115,.080]),lowback:ell([0,1.005,-.055],[.092,.080,.06]),back:ell([.085,1.150,-.060],[.082,.100,.075]),trap:ell([.045,1.275,-.055],[.095,.065,.07]),
-  chest:ell([.070,1.215,.095],[.082,.058,.075]),delt:ell([.183,1.240,.010],[.056,.062,.066]),bi:cap([.228,1.178,.050],[.288,1.112,.070],.040),tri:cap([.228,1.165,-.022],[.292,1.095,-.012],.040),fore:cap([.330,1.065,.045],[.395,.990,.120],.046)};
- const MK=Object.keys(MAP);let mp=null;
- function mapOf(h){if(mp)return mp;const p=h.geo.attributes.position.array,n=p.length/3,own=new Int8Array(n),d1=new Float32Array(n),d2=new Float32Array(n),arm=h.geo.attributes.arm.array,A=h.geo.attributes.map2;
-  for(let i=0;i<n;i++){const x=Math.abs(p[i*3]),y=p[i*3+1],z=p[i*3+2];let a=9,b=9,k=-1;MK.forEach((m,j)=>{const isArm=/^(bi|tri|fore)$/.test(m);if(isArm&&arm[i]<.5||!isArm&&m!='delt'&&arm[i]>.75)return;const q=MAP[m](x,y,z);if(q<a){b=a;a=q;k=j}else if(q<b)b=q});own[i]=k;d1[i]=a;d2[i]=b;A.array[i*2]=1-ss(.90,1.12,a);A.array[i*2+1]=1-ss(0,.20,b-a)}
-  A.needsUpdate=true;return mp={own,d1,d2}}
- function glow(h,k){const m=mapOf(h),a=h.geo.attributes.hot,j=MK.indexOf(k),p=h.geo.attributes.position.array;for(let i=0;i<a.count;i++)a.array[i]=j>=0&&m.own[i]==j?(1-ss(.86,1.10,m.d1[i]))*ss(-.02,.12,m.d2[i]-m.d1[i]):0;a.needsUpdate=true}
- function pick(h,x,y,z,onArm){if(y>1.39)return'';let a=2.6,k='';for(const m of MK){const isArm=/^(bi|tri|fore)$/.test(m);if(isArm!=onArm&&m!='delt')continue;const q=MAP[m](Math.abs(x),y,z);if(q<a){a=q;k=m}}return k}
  function heat(h,e){const a=h.geo.attributes.hot,p=h.geo.attributes.position.array,m=(e.mz||[]).map(z=>MZ[z]).filter(Boolean);for(let i=0;i<a.count;i++){const x=Math.abs(p[i*3]),y=p[i*3+1],z=p[i*3+2];let b=0;for(const f of m)b=Math.max(b,1-ss(.72,1.12,f(x,y,z)));a.array[i]=b}a.needsUpdate=true}
- return{at,pose,prep,apply,Tail,heat,glow,pick,R,K,P2,v};
+ return{at,pose,prep,apply,Tail,heat,R,K,P2,v};
 })();

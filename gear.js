@@ -18,6 +18,11 @@ const Gear=(()=>{
  const wall=(g,x)=>{const w=new T.Mesh(new T.PlaneGeometry(3.4,2.7).rotateY(-Math.PI/2),wallM);w.position.set(x,1.35,-.35);w.receiveShadow=true;g.add(w)},post=(g,p)=>g.add(line(v(p.x,0,p.z),v(p.x,1.55,p.z),.022,steel),box(.3,.03,.3,dark,p.x,.015,p.z));
  const foot=n=>P=>P.p[P[n]+'Foot'].clone().add(v(0,.05,0));
  const crossBench=(g,P,y)=>{const h=Math.min(P.p.LeftHand.x,P.p.RightHand.x);bench(g,h-.20,h+.16,y,1)};
+ /* bench with a tilted back rest */
+ const incl=(g,P)=>{const h=P.p.Hips,a=v().subVectors(P.p.Spine2,h).normalize(),n=v(-a.y,a.x,0),b=h.clone().addScaledVector(n,.15).addScaledVector(a,-.10),t=b.clone().addScaledVector(a,.86),q=box(.86,.08,.30,pad,0,0);q.position.addVectors(b,t).multiplyScalar(.5);q.quaternion.setFromUnitVectors(v(1,0,0),a);g.add(q,box(.44,.08,.32,pad,h.x+.08,h.y-.165),box(.08,h.y-.2,.08,dark,h.x+.02,(h.y-.2)/2),box(1.1,.05,.09,dark,h.x-.12,.025),box(.09,.05,.5,dark,h.x+.36,.025),box(.09,.05,.5,dark,h.x-.62,.025),line(v(h.x-.05,.05,0),b.clone().lerp(t,.55),.022,dark))};
+ /* leg curl and leg extension: seat, back pad and a roller that swings with the ankles */
+ const legm=(g,P,s)=>{const h=P.p.Hips,b=box(.09,.75,.42,pad,h.x-.21,h.y+.30);b.rotation.z=.24;g.add(b,box(.50,.09,.44,pad,h.x+.13,h.y-.17),box(.12,h.y-.2,.3,dark,h.x,(h.y-.2)/2),box(.8,.05,.6,dark,h.x+.05,.025));for(const z of[-.30,.30])g.add(line(v(h.x-.1,h.y-.12,z),v(h.x+.2,h.y-.12,z),.015,steel));
+  const ro=rod(.045,red),ar=rod(.02,steel);g.add(ro,ar);return P=>{const f=P.p.LeftFoot.clone().add(P.p.RightFoot).multiplyScalar(.5),k=P.p.LeftLeg.clone().add(P.p.RightLeg).multiplyScalar(.5),d=v().subVectors(f,k).normalize(),n=v(-d.y,d.x,0),c=f.clone().addScaledVector(d,-.05).addScaledVector(n,s*1.25);ro.set(c.clone().setZ(-.24),c.clone().setZ(.24));ar.set(c.clone().setZ(.27),k.clone().setZ(.27))}};
  const B={
   tread(g){g.add(box(1.75,.13,.72,dark,.05,-.075),box(1.62,.012,.52,belt,.03,-.004));const s=[];for(let i=0;i<8;i++){const q=box(.035,.004,.5,stripe,0,.004);q.castShadow=false;g.add(q);s.push(q)}
    for(const z of[-.40,.40])g.add(line(v(.72,-.1,z),v(.86,1.12,z),.03,dark),line(v(.86,1.0,z),v(.36,.94,z),.02,steel));g.add(box(.07,.30,.62,dark,.90,1.22,0),box(.01,.2,.42,red,.862,1.24,0));g.floor=-.14;
@@ -40,6 +45,13 @@ const Gear=(()=>{
   pushdown(g,P){const x=mid(P).x;tower(g,x+.32);g.add(box(.42,.06,.06,dark,x+.22,2.12));const c=cable(g,mid,v(x+.08,2.05,0)),b=barZ(g,mid,.5,.016);return P=>{c(P);b(P)}},
   cable(g,P){const x=P.p.Hips.x+.95;tower(g,x);return cable(g,mid,v(x-.02,2.0,0))},
   hanging(g,P){const c=mid(P);g.add(line(v(c.x,c.y,-.75),v(c.x,c.y,.75),.018,steel));for(const z of[-.75,.75])g.add(box(.09,c.y+.05,.09,dark,c.x,(c.y+.05)/2,z),box(.9,.05,.12,dark,c.x,.025,z))},
+  inccurl(g,P){incl(g,P)},inchest(g,P){incl(g,P)},
+  cablecurl(g,P){const x=P.p.Hips.x+.72;tower(g,x);const c=cable(g,mid,v(x-.02,.14,0)),b=barZ(g,mid,.5,.016);return P=>{c(P);b(P)}},
+  facepull(g,P){const x=P.p.Hips.x+1.02;tower(g,x);const to=v(x-.02,1.52,0),pu=[rod(.007,steel),rod(.007,steel),rod(.006,steel)];g.add(...pu,mesh(new T.CylinderGeometry(.05,.05,.03,20).rotateX(Math.PI/2),steel,to));return P=>{const l=palm(P,'Left'),q=palm(P,'Right'),k=l.clone().add(q).multiplyScalar(.5).lerp(to,.32);pu[0].set(l,k);pu[1].set(q,k);pu[2].set(k,to)}},
+  ohext(g){const b=bell(1);g.add(b);return P=>{const d=palm(P,'Left').sub(P.p.LeftForeArm).add(palm(P,'Right').sub(P.p.RightForeArm)).normalize();b.quaternion.setFromUnitVectors(Y,d);b.position.copy(mid(P)).addScaledVector(d,.02)}},
+  dips(g,P){const h=P.p.LeftHand;bench(g,h.x-.30,h.x+.06,h.y-.028,1)},onerow(g,P){const h=P.p.LeftHand;bench(g,h.x-.12,h.x+.85,h.y-.028,0,h.z);const b=bell();g.add(b);return P=>{b.position.copy(palm(P,'Right'));b.quaternion.setFromUnitVectors(Y,v(1,0,0))}},
+  legcurl(g,P){return legm(g,P,-.075)},legext(g,P){return legm(g,P,.075)},
+  seatcalf(g,P){const h=P.p.Hips;bench(g,h.x-.45,h.x+.14,h.y-.115,1);const q=['Left','Right'].map(s=>{const b=bell(.9);g.add(b);return[s,b]});return P=>q.forEach(([s,b])=>{b.position.copy(P.p[s+'Leg']).lerp(P.p[s+'UpLeg'],.18).add(v(0,.115,0));b.quaternion.setFromUnitVectors(Y,v(0,0,1))})},
   goblet(g){const b=bell(1);g.add(b);return P=>b.position.copy(mid(P)).add(v(.03,-.03,0))},sumo(g){const b=bell(1);g.add(b);return P=>b.position.copy(mid(P)).add(v(0,-.10,0))},
   pushup(g,P){crossBench(g,P,P.p.LeftHand.y-.028)},bclimb(g,P){crossBench(g,P,P.p.LeftHand.y-.028)},bplank(g,P){const e=P.p.LeftForeArm;bench(g,e.x-.34,e.x+.10,e.y-.036,1)},rtwist(g,P){bench(g,P.p.Hips.x-.62,P.p.Hips.x+.12,P.p.Hips.y-.115)},btuck(g,P){bench(g,P.p.Hips.x-.78,P.p.Hips.x+.10,P.p.Hips.y-.115)},
   sham(g,P){const f=P.p[P.near+'Foot'];bench(g,f.x-.10,f.x+.75,f.y-.075,0,f.z)},
@@ -47,9 +59,9 @@ const Gear=(()=>{
   chop(g,P){const x=.12,z=-1.25;tower(g,x,z);return cable(g,mid,v(x,1.98,z+.24))},pallof(g,P){const x=.15,z=-1.25;tower(g,x,z);return cable(g,mid,v(x,1.18,z+.24))}
  };
  for(const k of['wallpush','latstr','scalf','ankle'])B[k]=(g,P)=>{wall(g,P.p.LeftHand.x+.034)};
- for(const k of['swing','squad'])B[k]=(g,P)=>{post(g,palm(P,P.far))};B.stkick=(g,P)=>{const p=palm(P,'Left');for(const z of[-.45,.45])g.add(line(v(p.x,0,z),v(p.x,p.y,z),.022,steel));g.add(line(v(p.x,p.y,-.5),v(p.x,p.y,.5),.018,steel))};B.easy=B.incline=B.tread;
+ for(const k of['swing','squad'])B[k]=(g,P)=>{post(g,palm(P,P.far))};B.stkick=(g,P)=>{const p=palm(P,'Left');for(const z of[-.45,.45])g.add(line(v(p.x,0,z),v(p.x,p.y,z),.022,steel));g.add(line(v(p.x,p.y,-.5),v(p.x,p.y,.5),.018,steel))};B.easy=B.incline=B.tread;B.closepush=B.pushup;B.chestfly=B.chest;
  const MAT=new Set(['crunch','reverse','bicycle','raise','flutter','deadbug','plank','side','climber','bird','cat','bridge','child','flexor','fold']);
- function make(id,e){const g=new T.Group(),P=e.J0,up=[];g.floor=0;const a=B[id]&&B[id](g,P);if(a)up.push(a);
+ function make(id,e){const g=new T.Group(),P=e.J0,up=[];if(e.map)return{g,floor:0,update(){},free(){}};g.floor=0;const a=B[id]&&B[id](g,P);if(a)up.push(a);
   if(e.bells)for(const s of['Left','Right']){const b=bell();g.add(b);up.push(P=>{b.position.copy(palm(P,s));b.quaternion.setFromUnitVectors(Y,grip(P,s))})}
   if(MAT.has(id)){const x=['LeftFoot','RightFoot','Head','LeftHand'].map(n=>P.p[n].x);const c=(Math.min(...x)+Math.max(...x))/2;const q=box(1.95,.014,.72,mat,c,-.007);g.add(q);g.floor=-.014}
   return{g,floor:g.floor,update(P,ms){up.forEach(f=>f(P,ms||0))},free(){g.traverse(o=>o.geometry&&o.geometry!=unit&&o.geometry.dispose())}}}

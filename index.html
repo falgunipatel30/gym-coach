@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Gym workout coach</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Gym coach">
-<meta name="claude:search" content="A phone-first gym app and workout tracker for women focused on hips and belly. Pick lower body, upper body or a no-machine belly fat burner on any day, see the must-do exercise list, and copy a realistic 3D woman who can be turned to any side. Log sets, reps and weight, record waist and hip measurements, and follow progress on a calendar and charts. A 3D muscle map shows which exercises build each muscle. Dark fitness-app look with coral accents.">
+<meta name="claude:search" content="A phone-first gym app and workout tracker for women focused on hips and belly. Pick lower body, upper body or a no-machine belly fat burner on any day, see the must-do exercise list, and copy a realistic 3D woman who can be turned to any side. Log sets, reps and weight, record waist and hip measurements, and follow progress on a calendar and charts. Opens on a 3D anatomy model: tap a muscle, such as one head of the triceps, and its exercises slide up. Dark fitness-app look with coral accents.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0e0f14">
 <style>@font-face{font-family:Outfit;font-weight:100 900;font-display:swap;src:url(outfit.woff2) format('woff2')}</style>
@@ -22,6 +22,27 @@ a{color:var(--ink)}:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </head>
 <body>
 <style>
+#body{position:fixed;inset:0 0 calc(63px + env(safe-area-inset-bottom));padding:0;overflow:hidden;background:radial-gradient(120% 70% at 50% 34%,#39415c,#181b27 62%,#0e0f14)}
+#bstage{position:absolute;inset:0}.bh{position:absolute;inset:0 0 auto;padding:16px 16px 0;pointer-events:none;transition:opacity .3s}.bh h1{font-size:34px}.bh p{color:#cdd1e0}#body .vw{top:16px}
+.mus{position:absolute;inset:auto 0 12px;display:flex;gap:8px;overflow-x:auto;padding:2px 16px;scrollbar-width:none;transition:opacity .3s,transform .3s}.mus button{flex:none;background:#1f2330e6;border:1px solid #3a4157;border-radius:99px;padding:0 16px}
+#body.open .bh,#body.open .mus{opacity:0;pointer-events:none}#body.open .mus{transform:translateY(20px)}
+.pin{position:absolute;left:0;top:0;pointer-events:none;opacity:0;transition:opacity .35s .25s;will-change:transform}#body.open .pin{opacity:1}.pin::before{content:"";position:absolute;width:12px;height:12px;margin:-6px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px #ff446766}.pin::after{content:"";position:absolute;width:44px;height:44px;margin:-22px;border-radius:50%;border:2px solid #ff8aa0;animation:ring 1.8s ease-out infinite}@keyframes ring{from{transform:scale(.3);opacity:1}to{transform:scale(1.15);opacity:0}}
+.pin i{position:absolute;width:46px;height:2px;background:#fff;transform-origin:0 50%;transform:rotate(-140deg)}.pin b{position:absolute;right:35px;bottom:30px;white-space:nowrap;background:#fff;color:#14151c;border-radius:99px;padding:5px 13px;font-size:15px}.pin.r i{transform:rotate(-40deg)}.pin.r b{right:auto;left:35px}
+.sheet{z-index:3;position:absolute;inset:auto 0 0;height:56%;background:#14161f;border-radius:26px 26px 0 0;box-shadow:0 -18px 50px #0009;transform:translateY(105%);transition:transform .42s cubic-bezier(.2,.9,.25,1),height .35s cubic-bezier(.2,.9,.25,1);display:flex;flex-direction:column;visibility:hidden}#body.open .sheet{transform:none;visibility:visible}.sheet.full{height:calc(100% - 12px)}
+.grab{touch-action:none;padding:0 16px 4px;flex:none}.bar2{display:block;width:100%;min-height:26px}.bar2::before{content:"";display:block;width:44px;height:5px;border-radius:9px;background:#4a5068;margin:auto}.shh{display:flex;justify-content:space-between;gap:12px}.shh h2{font-size:28px}.shh button{flex:none;width:44px;height:44px;border-radius:50%;background:var(--card2);font-size:22px}.shh p{color:var(--mute);font-size:15px;margin-top:3px}
+.pts{display:flex;gap:8px;overflow-x:auto;padding:10px 16px;flex:none;scrollbar-width:none}.pts button{flex:none;background:var(--card2);border-radius:99px;padding:0 15px;font-size:15px}.pts [aria-pressed=true]{background:var(--hot);color:#22000a}
+#shl{overflow-y:auto;overscroll-behavior:contain;padding:0 16px 24px;flex:1}#shl h3{font-size:19px;margin:16px 0 2px}#shl h3:first-child{margin-top:4px}#shl h3+p{color:var(--mute);font-size:15px;margin-bottom:10px}.goal{display:flex;gap:12px;align-items:center;margin-top:18px;color:#cdd1e0;font-size:15px}.goal div{flex:none;width:92px;height:8px;border-radius:9px;background:var(--card2);overflow:hidden}.goal i{display:block;height:100%;background:var(--hot)}
+.sheet .mv{background:#1e212d}#body.open .mv{animation:up .45s both cubic-bezier(.2,.9,.25,1)}@keyframes up{from{opacity:0;transform:translateY(22px)}}
+@media(min-width:820px){.sheet,.sheet.full{inset:14px 14px 14px auto;width:430px;height:auto;border-radius:26px;transform:translateX(108%)}.bar2{visibility:hidden;min-height:14px}#shl .must{grid-template-columns:1fr}#body.open .vw{right:460px}}
+@media(max-height:480px){.sheet{height:100%;left:46%;border-radius:20px 0 0 0}.bh p{display:none}#body.open .vw{right:55%}}
+</style>
+<main id="body"><div id="bstage"></div><div class="bh"><h1>Choose a muscle</h1><p>Tap her body, or drag to turn</p></div>
+ <div class="pin" id="pin" aria-hidden="true"><i></i><b id="pinb"></b></div>
+ <div class="vw" role="group" aria-label="View"><button data-t="90">Front</button><button data-t="0">Side</button><button data-t="-90">Back</button></div>
+ <div class="mus" id="mus" role="group" aria-label="Choose a muscle"></div>
+ <section class="sheet" id="sheet" aria-labelledby="shn"><div class="grab" id="grab"><button class="bar2" id="exp" aria-label="Make the list bigger or smaller"></button><div class="shh"><div><h2 id="shn"></h2><p id="shd"></p></div><button id="shx" aria-label="Close">×</button></div></div><div class="pts" id="pts" role="group" aria-label="Part of the muscle"></div><div id="shl"></div></section></main>
+
+<style>
 .pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-block:14px 10px}.pick button:last-child{grid-column:1/-1}@media(min-width:600px){.pick{grid-template-columns:repeat(3,1fr)}.pick button:last-child{grid-column:auto}}.pick button{background:var(--card);border-radius:16px;padding:12px 14px;text-align:left;font-size:19px}.pick small{display:block;font-size:14px;font-weight:400;color:var(--mute);margin-top:3px}.pick [aria-pressed=true]{background:#fff;color:#14151c}.pick [aria-pressed=true] small{color:#4b5065}
 .hero{position:relative;border-radius:24px;overflow:hidden;background:linear-gradient(#353b52,#171922 75%);height:min(66vh,560px);min-height:440px}
 #hero{position:absolute;inset:0 0 160px}.hero .t{position:absolute;inset:auto 0 0;padding:70px 18px 18px;background:linear-gradient(transparent,#12131a 46%);pointer-events:none}.hero .t>*{pointer-events:auto}
@@ -31,7 +52,7 @@ h1{font-size:clamp(34px,9vw,48px)}.hero p{color:#cdd1e0}.row{display:flex;gap:10
 .now{position:absolute;top:14px;left:16px;font-weight:600;background:#0e0f14b0;border-radius:99px;padding:5px 12px;font-size:14px}
 @media(max-width:350px){.row .go{font-size:16px}.step button{width:38px}}@media(min-width:760px){.hero{height:520px}#hero{inset:0 0 0 30%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 40%);mask-image:linear-gradient(90deg,transparent,#000 40%)}.hero .t{width:46%;background:none;padding-bottom:28px}}
 </style>
-<main id="today"><div class="w">
+<main id="today" hidden><div class="w">
  <div class="pick" id="pick" role="group" aria-label="Choose your workout"></div>
  <section class="hero"><div id="hero"></div><div class="now" id="now"></div><div class="t"><h1 id="lt"></h1><p id="ld"></p>
   <div class="row"><button class="go" id="start"></button><div class="step" id="sets"><button id="rm" aria-label="Fewer sets">−</button><span id="rn"></span><button id="rp" aria-label="More sets">+</button></div></div><div class="opt2"><label><input type="checkbox" id="short">Short on time: do less</label></div></div></section>
@@ -54,15 +75,6 @@ main{padding-bottom:110px}.top1{padding-block:24px 14px}.chips{display:flex;gap:
  <h2>Belly circuits</h2><div class="cir" id="cir"></div>
  <div class="chips" id="chips" role="group" aria-label="Show"></div><div class="grid" id="lib"></div></div></main>
 
-<style>
-.bd{position:relative;height:54vh;min-height:330px;border-radius:24px;overflow:hidden;background:linear-gradient(#353b52,#171922 85%)}#bstage{position:absolute;inset:0}.bd .vw{top:12px}.bd p{position:absolute;inset:auto 0 12px;text-align:center;font-size:14px;color:#cdd1e0;pointer-events:none}
-.mus{display:flex;gap:8px;overflow-x:auto;margin:12px -16px 0;padding:2px 16px;scrollbar-width:none}.mus button{flex:none;background:var(--card);border-radius:99px;padding:0 16px}.mus [aria-pressed=true]{background:#fff;color:#14151c}
-#bi{margin-top:18px}#bi h2{font-size:30px}#bi h3{font-size:21px;margin:24px 0 10px}#bi>p{color:#d3d6e4;margin-top:6px;max-width:62ch}.goal{background:var(--card);border-radius:16px;padding:12px 14px;margin-top:14px}.goal div{height:8px;border-radius:9px;background:var(--card2);margin:9px 0 7px;overflow:hidden}.goal i{display:block;height:100%;background:var(--hot);border-radius:9px}.goal small{color:var(--mute);font-size:14px}
-@media(min-width:820px){.bw{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px;align-items:start}.bl{position:sticky;top:16px}.bd{height:66vh}.mus{flex-wrap:wrap;margin-inline:0;padding-inline:0}#bi{margin-top:0}#bi .must{grid-template-columns:1fr}}
-</style>
-<main id="body" hidden><div class="w"><h1 class="top1">Body</h1><div class="bw"><div class="bl">
- <div class="bd"><div id="bstage"></div><div class="vw" role="group" aria-label="View"><button data-v="90">Front</button><button data-v="0">Side</button><button data-v="-90">Back</button></div><p>Tap a muscle, or drag to turn</p></div>
- <div class="mus" id="mus" role="group" aria-label="Choose a muscle"></div></div><div id="bi" aria-live="polite"></div></div></div></main>
 <style>
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stats div{background:var(--card);border-radius:16px;padding:12px 14px}.stats b{display:block;font-size:30px;line-height:1.1}.stats span{color:var(--mute);font-size:14px}
 .say{background:#fff;color:#14151c;border-radius:16px;padding:14px 16px;margin-top:8px;font-weight:600}
@@ -99,7 +111,7 @@ input:not([type=checkbox]),select,textarea{width:100%;height:48px;font:500 17px 
 nav{position:fixed;inset:auto 0 0;z-index:5;background:#14151c;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
 nav button{min-height:62px;color:var(--mute);font-size:14px;display:grid;justify-items:center;align-content:center;gap:4px}nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}nav [aria-current=page]{color:#fff}nav [aria-current=page] svg{stroke:var(--hot)}
 </style>
-<nav aria-label="Main"><button data-go="today"><svg viewBox="0 0 24 24"><path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/></svg>Workout</button><button data-go="exercises"><svg viewBox="0 0 24 24"><circle cx="13.500" cy="4.500" r="2"/><path d="M4 11l5-3 4 2-3 5 4 2v5M13 10l3 3h4M9 16l-4 4"/></svg>Exercises</button><button data-go="body"><svg viewBox="0 0 24 24"><circle cx="12" cy="4" r="2"/><path d="M5 9l5-1h4l5 1M10 8v6l-1.500 7M14 8v6l1.500 7M10 14h4"/></svg>Body</button><button data-go="tracker"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>Tracker</button><button data-go="guide"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900V15h7v-1.100A6 6 0 0 0 12 3z"/></svg>Tips</button></nav>
+<nav aria-label="Main"><button data-go="body"><svg viewBox="0 0 24 24"><circle cx="12" cy="4" r="2"/><path d="M5 9l5-1h4l5 1M10 8v6l-1.500 7M14 8v6l1.500 7M10 14h4"/></svg>Body</button><button data-go="today"><svg viewBox="0 0 24 24"><path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/></svg>Workout</button><button data-go="exercises"><svg viewBox="0 0 24 24"><circle cx="13.500" cy="4.500" r="2"/><path d="M4 11l5-3 4 2-3 5 4 2v5M13 10l3 3h4M9 16l-4 4"/></svg>Exercises</button><button data-go="tracker"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>Tracker</button><button data-go="guide"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900V15h7v-1.100A6 6 0 0 0 12 3z"/></svg>Tips</button></nav>
 
 <style>
 dialog{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:var(--bg);color:var(--ink);overflow:auto}
@@ -127,6 +139,7 @@ dialog{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-hei
 
 <script src="three.min.js"></script>
 <script src="model.js"></script>
+<script src="anatomy.js"></script>
 <script src="human.js"></script>
 <script src="coach.js"></script>
 <script src="moves.js"></script>
@@ -134,6 +147,6 @@ dialog{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-hei
 <script src="stage.js"></script>
 <script src="store.js"></script>
 <script src="app.js"></script>
-<script>if('serviceWorker'in navigator){const o=document.createElement('p');o.id='off';o.setAttribute('role','status');o.style.cssText='margin:0;padding:10px 16px;text-align:center;background:#fff;color:#14151c;font-weight:600';o.textContent='Saving for offline use. Keep this open…';let seen;try{seen=localStorage.offline}catch{}if(!seen)document.body.prepend(o);navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{o.textContent='Ready. This now opens without internet.';try{localStorage.offline=1}catch{}navigator.storage?.persist?.().catch(()=>{});setTimeout(()=>o.remove(),8000)}).catch(()=>{o.textContent='Could not save for offline use. Reopen this page while online.'})}</script>
+<script>if('serviceWorker'in navigator){const o=document.createElement('p');o.id='off';o.setAttribute('role','status');o.style.cssText='position:fixed;inset:0 0 auto;z-index:9;margin:0;padding:10px 16px;text-align:center;background:#fff;color:#14151c;font-weight:600';o.textContent='Saving for offline use. Keep this open…';let seen;try{seen=localStorage.offline}catch{}if(!seen)document.body.append(o);navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{o.textContent='Ready. This now opens without internet.';try{localStorage.offline=1}catch{}navigator.storage?.persist?.().catch(()=>{});setTimeout(()=>o.remove(),8000)}).catch(()=>{o.textContent='Could not save for offline use. Reopen this page while online.'})}</script>
 </body>
 </html>
