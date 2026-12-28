@@ -123,6 +123,16 @@ const Coach=(()=>{
  const MZ={glute:ell([.070,.805,-.085],[.080,.085,.065]),hip:ell([.165,.795,.005],[.055,.105,.075]),quad:cap([.108,.70,.085],[.128,.53,.095],.056),ham:cap([.105,.69,-.045],[.13,.52,-.022],.052),calf:cap([.145,.38,-.03],[.15,.28,-.03],.045),inner:cap([.045,.70,.03],[.085,.55,.045],.045),
   all:ell([0,1.055,.115],[.092,.135,.07]),low:ell([0,.985,.12],[.098,.075,.07]),up:ell([0,1.12,.12],[.088,.085,.07]),side:ell([.115,1.04,.055],[.055,.10,.075]),back:ell([.065,1.17,-.075],[.085,.125,.055]),chest:ell([.065,1.205,.105],[.078,.052,.07]),
   delt:ell([.185,1.245,.02],[.062,.062,.062]),bi:cap([.225,1.185,.055],[.285,1.115,.075],.036),tri:cap([.225,1.17,-.02],[.29,1.095,-.012],.036)};
+ /* the muscle map covers the whole body, so its regions are fuller than the exercise glow */
+ const MAP={glute:ell([.072,.805,-.085],[.092,.098,.075]),hip:ell([.165,.815,.012],[.055,.095,.080]),quad:cap([.112,.72,.075],[.128,.53,.080],.066),ham:cap([.105,.69,-.045],[.13,.52,-.022],.060),inner:cap([.045,.74,.02],[.080,.56,.03],.044),calf:cap([.143,.40,-.03],[.150,.25,-.03],.052),
+  up:ell([0,1.10,.115],[.078,.085,.07]),low:ell([0,.965,.115],[.085,.078,.07]),side:ell([.120,1.035,.045],[.052,.115,.080]),lowback:ell([0,1.005,-.055],[.092,.080,.06]),back:ell([.085,1.150,-.060],[.082,.100,.075]),trap:ell([.045,1.275,-.055],[.095,.065,.07]),
+  chest:ell([.070,1.215,.095],[.082,.058,.075]),delt:ell([.183,1.240,.010],[.056,.062,.066]),bi:cap([.228,1.178,.050],[.288,1.112,.070],.040),tri:cap([.228,1.165,-.022],[.292,1.095,-.012],.040),fore:cap([.330,1.065,.045],[.395,.990,.120],.046)};
+ const MK=Object.keys(MAP);let mp=null;
+ function mapOf(h){if(mp)return mp;const p=h.geo.attributes.position.array,n=p.length/3,own=new Int8Array(n),d1=new Float32Array(n),d2=new Float32Array(n),arm=h.geo.attributes.arm.array,A=h.geo.attributes.map2;
+  for(let i=0;i<n;i++){const x=Math.abs(p[i*3]),y=p[i*3+1],z=p[i*3+2];let a=9,b=9,k=-1;MK.forEach((m,j)=>{const isArm=/^(bi|tri|fore)$/.test(m);if(isArm&&arm[i]<.5||!isArm&&m!='delt'&&arm[i]>.75)return;const q=MAP[m](x,y,z);if(q<a){b=a;a=q;k=j}else if(q<b)b=q});own[i]=k;d1[i]=a;d2[i]=b;A.array[i*2]=1-ss(.90,1.12,a);A.array[i*2+1]=1-ss(0,.20,b-a)}
+  A.needsUpdate=true;return mp={own,d1,d2}}
+ function glow(h,k){const m=mapOf(h),a=h.geo.attributes.hot,j=MK.indexOf(k),p=h.geo.attributes.position.array;for(let i=0;i<a.count;i++)a.array[i]=j>=0&&m.own[i]==j?(1-ss(.86,1.10,m.d1[i]))*ss(-.02,.12,m.d2[i]-m.d1[i]):0;a.needsUpdate=true}
+ function pick(h,x,y,z,onArm){let a=1.35,k='';for(const m of MK){const isArm=/^(bi|tri|fore)$/.test(m);if(isArm!=onArm&&m!='delt')continue;const q=MAP[m](Math.abs(x),y,z);if(q<a){a=q;k=m}}return k}
  function heat(h,e){const a=h.geo.attributes.hot,p=h.geo.attributes.position.array,m=(e.mz||[]).map(z=>MZ[z]).filter(Boolean);for(let i=0;i<a.count;i++){const x=Math.abs(p[i*3]),y=p[i*3+1],z=p[i*3+2];let b=0;for(const f of m)b=Math.max(b,1-ss(.72,1.12,f(x,y,z)));a.array[i]=b}a.needsUpdate=true}
- return{at,pose,prep,apply,Tail,heat,R,K,P2,v};
+ return{at,pose,prep,apply,Tail,heat,glow,pick,R,K,P2,v};
 })();

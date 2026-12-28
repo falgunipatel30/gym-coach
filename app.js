@@ -1,5 +1,5 @@
 {
-const $=i=>document.getElementById(i),IDS=Object.keys(X);
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches,$=i=>document.getElementById(i),IDS=Object.keys(X);
 const pic=id=>{const i=IDS.indexOf(id),R=Math.ceil(IDS.length/10);return`background-position:${(i%10)/9*100}% ${Math.floor(i/10)/(R-1)*100}%`};
 /* ---------- The two must-do lists. The first four lifts in each are the key ones */
 const S=(n,kind,m,x={})=>({n,kind,m,...x}),WALK=S('Treadmill','cardio',['tread'],{s:600,d:'10 minutes to warm up'}),
@@ -56,8 +56,37 @@ function home(){const P=list(sel),l=lastOf();
 const has=(...z)=>e=>e.mz.some(m=>z.includes(m)),MAT=Gear.MAT,CAT={Hips:id=>!MAT.has(id)&&has('hip','glute','inner')(X[id]),Belly:id=>!MAT.has(id)&&has('all','low','up','side')(X[id])&&!/stcat|jack|march|knees$|swing/.test(id),Legs:id=>!MAT.has(id)&&has('quad','ham','calf')(X[id]),'Upper body':id=>!MAT.has(id)&&has('back','chest','delt','bi','tri')(X[id]),'Warm-up':id=>W.lower.p[1].m.concat(W.upper.p[1].m,['toy','heel']).includes(id),Stretch:id=>['squad','sham','scalf','latstr','tristr','stcat','child','flexor','fold','cat'].includes(id),'With a mat':id=>MAT.has(id)};
 function lib(){$('chips').innerHTML=Object.keys(CAT).map(c=>`<button data-cat="${c}" aria-pressed="${c==cat}">${c}</button>`).join('');$('lib').innerHTML=IDS.filter(CAT[cat]).map(card).join('');
  $('cir').innerHTML=Object.entries(AB).map(([k,a])=>`<button data-ab="${k}"><i style="${pic(a.m[k=='gym'?1:k=='start'?2:0])}"></i><span>${a.n}<small>${a.d}, ${mins(build(circ(k)))} min</small></span></button>`).join('')}
+/* ---------- Muscle map. must: the exercises that build it best; more: good extras */
+const BODY=[
+ ['glute','Glutes','Glutes',-90,'The biggest muscle in your hips. It shapes your bottom and powers squats, stairs and walking uphill.',['thrust','rdl','sumo','lunge'],['kick','press_leg','goblet','stepup','curtsy','stkick','bridge']],
+ ['hip','Outer hips','Outer hips',28,'The side of your hip. It keeps your hips level and your knees steady when you walk and lunge.',['abdm','abd','curtsy'],['sidestep','skater','lunge']],
+ ['inner','Inner thighs','Inner thighs',78,'Pulls your legs together and helps you stand up from wide squats.',['sumo','sidel'],['press_leg','goblet']],
+ ['quad','Front thighs','Front thighs',68,'Straightens your knees. It works in every squat, lunge and step.',['press_leg','goblet','lunge'],['stepup','bwsquat','sqknee','reach']],
+ ['ham','Back thighs','Back thighs',-72,'Bends your knees and pushes your hips forward, together with your glutes.',['rdl','thrust'],['hinge','kick','bridge']],
+ ['calf','Calves','Calves',-62,'Lifts your heels when you walk, run and jump.',['heel'],['incline','jack']],
+ ['low','Lower belly','Lower belly',84,'The lower part of your front ab muscle. It curls your hips up towards your ribs.',['hanging','btuck'],['reverse','raise','flutter','knees']],
+ ['up','Upper belly','Upper belly',84,'The upper part of the same muscle. It curls your ribs down towards your hips.',['cable','stcrunch'],['crunch','bicycle','bplank','plank','deadbug']],
+ ['side','Waist sides','Waist (sides)',48,'Turns and bends your body, and braces your middle when you lift.',['chop','pallof','sidecr'],['rtwist','sttwist','side','bicycle']],
+ ['lowback','Lower back','Lower back',-90,'Keeps your back straight when you bend and lift.',['rdl'],['hinge','bird','bridge']],
+ ['back','Back','Back (lats)',-62,'The wide muscle down the sides of your back. It pulls things towards you and helps your posture.',['pulldown','row'],['yraise']],
+ ['trap','Upper back','Upper back',-90,'Pulls your shoulder blades together and stops rounded shoulders.',['row','yraise'],['pulldown']],
+ ['chest','Chest','Chest',74,'Pushes things away from you.',['chest','pushup'],['wallpush']],
+ ['delt','Shoulders','Shoulders',40,'Lifts your arms and gives your shoulders their shape.',['ohp'],['yraise','chest','pushup','punch']],
+ ['bi','Front arms','Biceps (front of arms)',58,'Bends your elbow. It also helps in every pull.',['curl'],['row','pulldown']],
+ ['tri','Back arms','Triceps (back of arms)',-48,'Straightens your elbow. It is the larger part of your upper arm.',['pushdown'],['ohp','chest','pushup','wallpush']],
+ ['fore','Forearms','Forearms and grip',40,'Closes your hand and holds the weight. It grows from holding on in your other lifts.',['rdl','row'],['hanging','curl','pulldown']]];
+Object.defineProperty(X,'body',{enumerable:false,value:{name:'Body',map:1,side:1,mz:[],cam:-90,reps:'',how:[],bad:[],easy:'',fz:.12,to:10,base:{h:[200,118],t:-90,u:-89.5,n:-89,L:[90,90,0],R:[90,90,0],A:null,B:null,AO:27,BO:27},f:[['','',1800,0,1,{}],['','',1800,0,1,{u:-88.8,AO:28,BO:28}]]}});
+const BODYEX=new Set(BODY.flatMap(b=>[...b[5],...b[6]]));let mus='glute';
+const wkSets=ids=>{const m=dt(today());m.setDate(m.getDate()-(m.getDay()+6)%7);const f=iso(m);return Log.all().reduce((n,o)=>n+(o.t=='x'&&o.d>=f&&o.d<=today()&&ids.includes(o.ex)&&!X[o.ex].walk?o.sets.length:0),0)};
+function bodyInfo(){const b=BODY.find(q=>q[0]==mus),n=wkSets([...b[5],...b[6]]);
+ $('mus').innerHTML=BODY.map(q=>`<button data-m="${q[0]}" aria-pressed="${q[0]==mus}">${q[1]}</button>`).join('');
+ $('bi').innerHTML=`<h2>${b[2]}</h2><p>${b[4]}</p><div class="goal"><b>${n} ${n==1?'set':'sets'} this week</b><div><i style="width:${Math.min(100,n*10)}%"></i></div><small>${n>=10?'You have reached 10. Up to about 20 is fine if you recover well.':'Aim for about 10 a week, over 2 or more days.'}</small></div><h3>Must do</h3><div class="must">${b[5].map(id=>row(id)).join('')}</div>${b[6].length?`<h3>Also good</h3><div class="must">${b[6].map(id=>row(id)).join('')}</div>`:''}`}
+function muscle(k,turn){mus=k;bodyInfo();Stage.glow(k);if(turn)Stage.view(BODY.find(q=>q[0]==k)[3]);const c=$('mus').querySelector(`[data-m=${k}]`),m=$('mus');m.scrollTo({left:c.offsetLeft-m.offsetLeft-m.clientWidth/2+c.offsetWidth/2,behavior:still?'auto':'smooth'})}
+$('mus').onclick=e=>{const b=e.target.closest('[data-m]');if(b){muscle(b.dataset.m,1);$('mus').querySelector(`[data-m=${mus}]`).focus({preventScroll:true})}};Stage.onTap(k=>muscle(k));
+const home3d=()=>{if(page=='body'){Stage.mount($('bstage'));Stage.draw('body',0);Stage.glow(mus);Stage.view(BODY.find(q=>q[0]==mus)[3])}else Stage.mount($('hero'))};
+let mode='',cur='thrust',play=true,anim=0,slow=false,other=false,ids=[],steps=[],si=0,left=0,lastS=0,half=false,pace='';
 let page='today';
-const go=(p,push)=>{page=['today','exercises','tracker','guide'].includes(p)?p:'today';for(const k of['today','exercises','tracker','guide'])$(k).hidden=k!=page;document.querySelectorAll('[data-go]').forEach(b=>b.dataset.go==page?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(page=='tracker')track();if(push){try{location.hash=page}catch{}scrollTo(0,0)}};
+const go=(p,push)=>{page=['today','exercises','body','tracker','guide'].includes(p)?p:'today';for(const k of['today','exercises','body','tracker','guide'])$(k).hidden=k!=page;document.querySelectorAll('[data-go]').forEach(b=>b.dataset.go==page?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(page=='tracker')track();if(page=='body')bodyInfo();if(!mode)home3d();if(push){try{location.hash=page}catch{}scrollTo(0,0)}};
 addEventListener('hashchange',()=>go(location.hash.slice(1)));
 $('pick').onclick=e=>{const b=e.target.closest('[data-w]');if(b){sel=b.dataset.w;hist=0;home();$('pick').querySelector(`[data-w=${sel}]`).focus()}};$('short').onchange=e=>{short=e.target.checked;save();home()};
 const bump=d=>{sets=Math.min(4,Math.max(2,sets+d));save();home();lib()};$('rm').onclick=()=>bump(-1);$('rp').onclick=()=>bump(1);
@@ -67,8 +96,6 @@ const beep=(f,l=.12)=>{if(!sound||!ac)return;try{const o=ac.createOscillator(),g
 const say=t=>{if(!sound)return;try{speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t))}catch{}},hush=()=>{try{speechSynthesis.cancel()}catch{}};
 let lock;const wake=async on=>{try{if(on)lock=await navigator.wakeLock.request('screen');else{await lock?.release();lock=null}}catch{}};
 /* ---------- Player: learn (one move), work (whole session), done */
-const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let mode='',cur='thrust',play=true,anim=0,slow=false,other=false,ids=[],steps=[],si=0,left=0,lastS=0,half=false,pace='';
 const mm=s=>s>59?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):''+s,li=a=>a.map(x=>`<li>${x}</li>`).join('');
 const text=e=>`<h3>How to do it</h3><ol>${li(e.how)}</ol><h3>Avoid</h3><ul>${li(e.bad)}</ul><h3>Make it easier</h3><p>${e.easy}</p>`;
 const walk=(id,t)=>id=='easy'?'Easy pace, able to chat':id=='incline'?(t<420?'5 km/h, about 5% incline':'Slow down, bring it flat'):t<120?'Easy: 4 km/h, flat':t<480?'Brisk: 5 to 5.5 km/h, 3 to 5% incline':'Slow down: 3.5 km/h, flat';
@@ -77,7 +104,7 @@ const turn=v=>{other=v;Stage.side(v);$('other').setAttribute('aria-pressed',v)};
 function set3d(id){cur=id;anim=0;const e=X[id];Stage.draw(id,0);turn(false);$('other').hidden=!e.half;$('other').textContent=/arm|tristr/.test(id)?'Other arm':/chop|pallof|sidecr/.test(id)?'Other side':'Other leg'}
 /* ---------- Logging inside the player */
 let restEnd=0;const val=(n,hi)=>{const v=parseFloat(String($(n).value).replace(',','.'));return v>0&&v<=hi?Math.round(v*10)/10:0};
-function panel(fresh){const e=X[cur],s=mode=='work'?steps[si]:null,ok=mode=='learn'?(e.kind=='lift'||BEL.has(cur)||e.walk):s&&(s.k=='set'||(s.k=='rest'||s.k=='setup')&&s.n);$('lg').hidden=!ok;if(!ok)return;const u=unit(cur),t=on(today(),cur),h=hist4(cur).filter(o=>o.d<today()),l=h[h.length-1],p=t?t.sets[t.sets.length-1]:l&&l.sets[l.sets.length-1];
+function panel(fresh){const e=X[cur],s=mode=='work'?steps[si]:null,ok=mode=='learn'?(e.kind=='lift'||BEL.has(cur)||BODYEX.has(cur)||e.walk):s&&(s.k=='set'||(s.k=='rest'||s.k=='setup')&&s.n);$('lg').hidden=!ok;if(!ok)return;const u=unit(cur),t=on(today(),cur),h=hist4(cur).filter(o=>o.d<today()),l=h[h.length-1],p=t?t.sets[t.sets.length-1]:l&&l.sets[l.sets.length-1];
  $('kl').hidden=u!='r'||cur=='pushup'||!(e.kind=='lift'||/cable|chop|pallof/.test(cur));$('two').style.gridTemplateColumns=$('kl').hidden?'1fr':'';$('rl').textContent=UN[u];
  if(fresh){$('kv').value=(p&&p.kg)||kg[cur]||'';$('qv').value=p&&p[u]||(u=='min'?parseInt(e.reps):+e.reps.match(/\d+/)[0])}
  const n=t?t.sets.length:0;$('sv').hidden=mode=='work';$('sv').textContent=u=='min'?'Save walk':`Save set ${n+1}`;$('ss').innerHTML=t?t.sets.map((q,i)=>`<button data-rm="${i}" aria-label="Remove set ${i+1}, ${fmt(q)}">${fmt(q)}</button>`).join(''):'';
@@ -102,7 +129,7 @@ const move=d=>{if(mode=='learn')return learn(ids[(ids.indexOf(cur)+d+ids.length)
 $('nx').onclick=()=>move(1);$('pv').onclick=()=>move(-1);$('pl').onclick=()=>{if(mode=='done')return $('dlg').close();if(mode=='work'&&steps[si].k=='set'){if(logNow())step(si+1);return}play=!play;labels()};
 $('opt').onclick=()=>{sound=!sound;save();if(!sound)hush();labels()};$('slow').onclick=()=>{slow=!slow;labels()};$('other').onclick=()=>turn(!other);
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>Stage.view(+b.dataset.v));
-$('x').onclick=()=>$('dlg').close();$('dlg').addEventListener('close',()=>{mode='';ab='';play=true;restEnd=0;Stage.side(false);wake(false);hush();Stage.mount($('hero'))});
+$('x').onclick=()=>$('dlg').close();$('dlg').addEventListener('close',()=>{mode='';ab='';play=true;restEnd=0;Stage.side(false);wake(false);hush();home3d()});
 $('start').onclick=()=>{ab='';begin(0)};
 document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;if(b=q('[data-go]'))return go(b.dataset.go,1);if(b=q('[data-from]')){ab='';return begin(+b.dataset.from)}if(b=q('[data-ab]')){ab=b.dataset.ab;return begin(0)}if(b=q('[data-cat]')){cat=b.dataset.cat;return lib()}
  if(b=q('[data-ex]')){ids=[...new Set([...b.closest('main').querySelectorAll('[data-ex]')].map(n=>n.dataset.ex))];play=!still;slow=false;learn(b.dataset.ex)}});
@@ -149,10 +176,10 @@ function tick(now){requestAnimationFrame(tick);const real=Math.max(0,now-prev),d
   if(s&&s.k!='set'&&play){left-=real/1000;const c=Math.max(0,Math.ceil(left));if(c!=lastS){lastS=c;$('time').textContent=mm(c);if(c<4&&c>0)beep(520)}
    if(X[cur].half&&s.k=='work'&&!half&&left<=s.s/2){half=true;turn(true);beep(700,.3);say('Switch sides');$('st').textContent='Switch sides'}
    $('pb').style.width=(si+1-Math.max(0,left)/s.s)/steps.length*100+'%';if(left<=0){s.fin=1;if(s.k=='cardio'&&!on(today(),s.id))addSet(today(),s.id,{min:Math.round(s.s/60)});if(s.k=='work'&&BEL.has(s.id)&&(parts()[s.sec].must||ab))addSet(today(),s.id,{s:s.s});step(si+1)}}else if(s)$('pb').style.width=(si+.5)/steps.length*100+'%';
- }else if(page=='today'&&scrollY<innerHeight*.8&&!document.hidden){const P=list(sel),m=sel=='belly'?['sqknee','stcrunch','skater','btuck','rtwist','sidecr']:P.find(g=>g.kind=='lift').m,T=7000;if(!still)hist+=dt;const id=m[Math.floor(hist/T)%m.length];if(id!=tour)$('now').textContent=X[tour=id].name;Stage.draw(id,still?X[id].f[0][2]:hist%T,{pad:1.06})}}
+ }else if(page=='body'&&!document.hidden){if($('bstage').getBoundingClientRect().bottom>0)Stage.draw('body',still?0:now%3600,{pad:1.09,lift:.006})}else if(page=='today'&&scrollY<innerHeight*.8&&!document.hidden){const P=list(sel),m=sel=='belly'?['sqknee','stcrunch','skater','btuck','rtwist','sidecr']:P.find(g=>g.kind=='lift').m,T=7000;if(!still)hist+=dt;const id=m[Math.floor(hist/T)%m.length];if(id!=tour)$('now').textContent=X[tour=id].name;Stage.draw(id,still?X[id].f[0][2]:hist%T,{pad:1.06})}}
 document.documentElement.style.setProperty('--th',`url(${window.THUMBS||'thumbs.webp'})`);
 if(!Stage.ok){for(const n of['hero','big'])$(n).innerHTML='<p style="padding:90px 20px;text-align:center">This browser can’t show the 3D demo. The written steps and timer still work.</p>'}
-home();lib();Log.on(()=>{home();if(page=='tracker')track();if(mode)panel()});go(location.hash.slice(1));Stage.mount($('hero'));requestAnimationFrame(tick);
+home();lib();Log.on(()=>{home();if(page=='body')bodyInfo();if(page=='tracker')track();if(mode)panel()});go(location.hash.slice(1));requestAnimationFrame(tick);
 /* keep a running session through a page update */
 try{const h=window.claude?.hot;h?.snapshot?.(()=>mode=='work'?{si,left,sel,ab,sets,short}:{});const back=d=>{if(d&&d.si>=0){({sel,ab,sets,short}=d);if(!W[sel])sel='lower';home();steps=build();if(steps[d.si]){mode='work';show();step(d.si);if(d.left>0)left=d.left;play=false;labels()}}};h?.ready?h.ready(back):back(h?.data)}catch{}
 /*T*/
