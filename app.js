@@ -9,27 +9,34 @@ const W={
 lower:{t:'Lower body',s:'Hips, glutes and legs',p:[WALK,warm(['march','jack','hug','swing','hinge','bwsquat','sidestep','sidel','stkick','sqreach','ankle','butt']),
  S('Must-do lower body','lift',['thrust','sumo','rdl','abdm','kick','lunge','press_leg'],{must:1,d:'Tap one to see it and log your sets'}),belly(['cable','hanging','sidecr','bplank']),fin,stretch(['squad','sham','scalf'])]},
 upper:{t:'Upper body',s:'Back, chest and arms',p:[WALK,warm(['march','jack','arms','raise2','stcat','punch','wallpush','hinge','yraise','reach','hug','knees']),
- S('Must-do upper body','lift',['pulldown','chest','row','ohp','curl','pushdown'],{must:1,d:'Tap one to see it and log your sets'}),belly(['chop','btuck','bclimb','pallof']),S('Quick hip block','timed',['stkick','sidestep','sidel'],{s:40,r:10,d:'40 seconds each, no weights'}),fin,stretch(['latstr','tristr','scalf'])]}};
+ S('Must-do upper body','lift',['pulldown','chest','row','ohp','curl','pushdown'],{must:1,d:'Tap one to see it and log your sets'}),belly(['chop','btuck','bclimb','pallof']),S('Quick hip block','timed',['stkick','sidestep','sidel'],{s:40,r:10,d:'40 seconds each, no weights'}),fin,stretch(['latstr','tristr','scalf'])]},
+belly:{t:'Belly fat burner',s:'No machines',p:[warm(['march','raise2','stcat','hug','hinge','bwsquat']),
+ S('Fat-burning cardio','timed',['jack','knees','sqknee','skater','punch'],{s:40,r:20,x:2,must:1,d:'Gets your heart rate up. 40 seconds each, twice through'}),
+ S('Standing belly','timed',['stcrunch','sidecr','sttwist'],{s:40,r:20,x:2,must:1,d:'No equipment. 40 seconds each, twice through'}),
+ S('Bench belly','timed',['btuck','rtwist','bclimb','bplank'],{s:40,r:20,x:2,must:1,d:'Just a bench. 40 seconds each, twice through'}),
+ S('Add if you have a mat','lib',['crunch','reverse','bicycle','raise','flutter','deadbug','plank','side','climber','bird'],{must:1,d:'Optional floor moves. Tap one to do it'}),
+ S('Add if a machine is free','lib',['cable','hanging','chop','pallof','incline'],{must:1,d:'Optional. Tap one to do it'}),
+ stretch(['latstr','scalf','stcat'])]}};
 const EASY=[S('Easy walk','cardio',['easy'],{s:1200}),S('Loosen up','timed',['arms','stcat','hug','swing'],{s:30,r:8}),stretch(['squad','sham','scalf','latstr','tristr'])];
 const AB={stand:{n:'Bench belly circuit',s:40,r:20,x:3,m:['stcrunch','bclimb','btuck','sidecr','bplank'],d:'No mat, just a bench'},gym:{n:'Machine belly circuit',s:40,r:30,x:3,m:['hanging','cable','chop','pallof','bplank'],d:'Bar and cable machine'},easy:{n:'Easy day',m:['easy'],d:'Walk and stretch'},
  start:{n:'Beginner circuit',s:30,r:20,x:2,m:['knees','deadbug','crunch','bird','plank'],d:'Needs a mat'},mat:{n:'Cardio belly circuit',s:40,r:20,x:3,m:['knees','climber','bicycle','reverse','side','plank'],d:'Needs a mat'}};
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),today=()=>iso(new Date()),dt=s=>new Date(s+'T12:00:00'),nice=(s,o={weekday:'short',day:'numeric',month:'short'})=>s==today()?'Today':dt(s).toLocaleDateString(undefined,o);
 let sel='lower',ab='',sets=3,short=false,sound=true,kg={},cat='Hips';
 const save=()=>{try{localStorage.abs=JSON.stringify({v:4,sets,short,sound,kg})}catch{}};
-const list=k=>{const P=W[k].p;return short?P.filter(g=>g.n!='Quick hip block'&&g!=fin).map(g=>g.kind=='lift'?{...g,m:g.m.slice(0,4)}:g.n=='Belly'?{...g,x:1,d:'30 seconds each, once through'}:g):P};
+const list=k=>{const P=W[k].p;return short?P.filter(g=>g.n!='Quick hip block'&&g!=fin).map(g=>g.kind=='lift'?{...g,m:g.m.slice(0,4)}:g.x==2?{...g,x:1,d:g.d.replace('twice','once')}:g):P};
 const circ=k=>k=='easy'?EASY:[S(AB[k].n,'timed',AB[k].m,AB[k])];
 const parts=()=>ab?circ(ab):list(sel);
 /* ---------- Reading the log */
-const LOW=new Set([...W.lower.p[2].m,'goblet','curtsy','abd','stepup']),UP=new Set([...W.upper.p[2].m,'pushup']);
+const LOW=new Set([...W.lower.p[2].m,'goblet','curtsy','abd','stepup']),UP=new Set([...W.upper.p[2].m,'pushup']),BF=W.belly.p.slice(1,6).flatMap(g=>g.m),BEL=new Set([...W.lower.p[3].m,...W.upper.p[3].m,...BF.filter(x=>x!='incline')]);
 const unit=id=>/walk|minutes/i.test(X[id].reps+X[id].name)&&X[id].walk?'min':/second/.test(X[id].reps)?'s':'r',UN={min:'Minutes',s:'Seconds',r:'Reps'};
 const on=(d,id)=>Log.get(`x-${d}-${id}`),fmt=s=>s.min?s.min+' min':s.s?s.s+' s':s.kg?`${s.kg} kg × ${s.r}`:`${s.r} reps`;
 const hist4=id=>Log.all().filter(o=>o.t=='x'&&o.ex==id).sort((a,b)=>a.d<b.d?-1:1);
-const kind=d=>{let l=0,u=0,n=0;for(const o of Log.all())if(o.t=='x'&&o.d==d){n++;if(LOW.has(o.ex))l+=o.sets.length;if(UP.has(o.ex))u+=o.sets.length}return l||u?(l>=u?'l':'u'):n?'o':''};
+const kind=d=>{let l=0,u=0,n=0,b=0;for(const o of Log.all())if(o.t=='x'&&o.d==d){n++;if(LOW.has(o.ex))l+=o.sets.length;if(UP.has(o.ex))u+=o.sets.length;if(BEL.has(o.ex))b++}return l||u?(l>=u?'l':'u'):b?'b':n?'o':''};
 const addSet=(d,id,s)=>{const o=on(d,id);return Log.put(`x-${d}-${id}`,{t:'x',d,ex:id,sets:[...(o?o.sets:[]),s]})},rmSet=(d,id,i)=>{const o=on(d,id);if(o)Log.put(`x-${d}-${id}`,{...o,sets:o.sets.filter((_,j)=>j!=i)})};
 try{const s=JSON.parse(localStorage.abs||'{}');if(s.sets>1&&s.sets<5)sets=s.sets|0;short=!!s.short;sound=s.sound!==false;if(s.kg&&typeof s.kg=='object')for(const k in s.kg)if(X[k]&&+s.kg[k]>0)kg[k]=+s.kg[k]}catch{}
 /* open on the list she did not do last */
 const lastOf=()=>{const ds=[...new Set(Log.all().filter(o=>o.t=='x').map(o=>o.d))].sort().reverse();for(const d of ds){const k=kind(d);if(k=='l'||k=='u')return[d,k]}return null};
-const suggest=()=>{const l=lastOf();return !l||l[1]=='u'?'lower':'upper'};{const k=kind(today());sel=k=='l'?'lower':k=='u'?'upper':suggest()}
+const suggest=()=>{const l=lastOf();return !l||l[1]=='u'?'lower':'upper'};{const k=kind(today());sel=k=='l'?'lower':k=='u'?'upper':k=='b'?'belly':suggest()}
 function build(P=parts()){const out=[];
  P.forEach((g,sec)=>{const put=(k,id,s,x={})=>out.push({k,id,s,sec,...x});
   if(g.kind=='cardio'){put('ready',g.m[0],5);put('cardio',g.m[0],g.s)}
@@ -42,11 +49,11 @@ let hist=0;
 const row=(id,key)=>{const t=on(today(),id),h=hist4(id).filter(o=>o.d<today()),l=h[h.length-1],n=t?t.sets.length:0;return`<button class="mv${n?' ok':''}" data-ex="${id}"><i style="${pic(id)}"></i><span><b>${X[id].name}</b><small>${key?'<span class="key">Key lift</span>, ':''}${amount(id)}</small>${l?`<small>Last: ${fmt(l.sets[l.sets.length-1])}</small>`:''}</span><em>${n?`${n} ${n>1?'sets':'set'} done`:'Log'}</em></button>`};
 function home(){const P=list(sel),l=lastOf();
  $('pick').innerHTML=Object.entries(W).map(([k,w])=>`<button data-w="${k}" aria-pressed="${k==sel}">${w.t}<small>${w.s}</small></button>`).join('');
- $('lt').textContent=W[sel].t+' and belly';$('ld').textContent=`About ${mins(build(P))} minutes`+(l&&l[0]!=today()&&l[1]==(sel=='lower'?'l':'u')&&(dt(today())-dt(l[0]))/864e5<1.5?`. You did ${sel} body yesterday, so ${sel=='lower'?'upper':'lower'} is better today`:'');
+ $('lt').textContent=W[sel].t+(sel=='belly'?'':' and belly');$('sets').hidden=sel=='belly';$('ld').textContent=`About ${mins(build(P))} minutes`+(l&&l[0]!=today()&&l[1]==sel[0]&&(dt(today())-dt(l[0]))/864e5<1.5?`. You did ${sel} body yesterday, so ${sel=='lower'?'upper':'lower'} is better today`:'');
  $('start').textContent='Start guided';$('rn').textContent=sets+' sets';$('short').checked=short;
  const ord=[...P.keys()].sort((a,b)=>(P[b].must||0)-(P[a].must||0));
- $('plan').innerHTML=ord.map(i=>{const g=P[i];return`<section class="part"><div class="ph"><div><h2>${g.n}</h2><p>${g.d}</p></div><button data-from="${i}" aria-label="Start from ${g.n}">Start here</button></div>${g.must?`<div class="must">${g.m.map((id,k)=>row(id,g.kind=='lift'&&k<4)).join('')}</div>`:`<div class="rail">${g.m.map(card).join('')}</div>`}</section>`}).join('')}
-const has=(...z)=>e=>e.mz.some(m=>z.includes(m)),MAT=Gear.MAT,CAT={Hips:id=>!MAT.has(id)&&has('hip','glute','inner')(X[id]),Belly:id=>!MAT.has(id)&&has('all','low','up','side')(X[id])&&!/stcat|punch|jack|march/.test(id),Legs:id=>!MAT.has(id)&&has('quad','ham','calf')(X[id]),'Upper body':id=>!MAT.has(id)&&has('back','chest','delt','bi','tri')(X[id]),'Warm-up':id=>W.lower.p[1].m.concat(W.upper.p[1].m,['toy','heel']).includes(id),Stretch:id=>['squad','sham','scalf','latstr','tristr','stcat','child','flexor','fold','cat'].includes(id),'With a mat':id=>MAT.has(id)};
+ $('plan').innerHTML=ord.map(i=>{const g=P[i];return`<section class="part"><div class="ph"><div><h2>${g.n}</h2><p>${g.d}</p></div>${g.kind=='lib'?'':`<button data-from="${i}" aria-label="Start from ${g.n}">Start here</button>`}</div>${g.must?`<div class="must">${g.m.map((id,k)=>row(id,g.kind=='lift'&&k<4)).join('')}</div>`:`<div class="rail">${g.m.map(card).join('')}</div>`}</section>`}).join('')}
+const has=(...z)=>e=>e.mz.some(m=>z.includes(m)),MAT=Gear.MAT,CAT={Hips:id=>!MAT.has(id)&&has('hip','glute','inner')(X[id]),Belly:id=>!MAT.has(id)&&has('all','low','up','side')(X[id])&&!/stcat|jack|march|knees$|swing/.test(id),Legs:id=>!MAT.has(id)&&has('quad','ham','calf')(X[id]),'Upper body':id=>!MAT.has(id)&&has('back','chest','delt','bi','tri')(X[id]),'Warm-up':id=>W.lower.p[1].m.concat(W.upper.p[1].m,['toy','heel']).includes(id),Stretch:id=>['squad','sham','scalf','latstr','tristr','stcat','child','flexor','fold','cat'].includes(id),'With a mat':id=>MAT.has(id)};
 function lib(){$('chips').innerHTML=Object.keys(CAT).map(c=>`<button data-cat="${c}" aria-pressed="${c==cat}">${c}</button>`).join('');$('lib').innerHTML=IDS.filter(CAT[cat]).map(card).join('');
  $('cir').innerHTML=Object.entries(AB).map(([k,a])=>`<button data-ab="${k}"><i style="${pic(a.m[k=='gym'?1:k=='start'?2:0])}"></i><span>${a.n}<small>${a.d}, ${mins(build(circ(k)))} min</small></span></button>`).join('')}
 let page='today';
@@ -76,7 +83,6 @@ function panel(fresh){const e=X[cur],s=mode=='work'?steps[si]:null,ok=mode=='lea
  const n=t?t.sets.length:0;$('sv').hidden=mode=='work';$('sv').textContent=u=='min'?'Save walk':`Save set ${n+1}`;$('ss').innerHTML=t?t.sets.map((q,i)=>`<button data-rm="${i}" aria-label="Remove set ${i+1}, ${fmt(q)}">${fmt(q)}</button>`).join(''):'';
  $('last').textContent=l?`Last time, ${nice(l.d)}: ${l.sets.map(fmt).join(', ')}`:t?'':'Nothing logged yet. Start light and note what you used.'}
 const logNow=()=>{const u=unit(cur),q=val('qv',u=='min'?600:u=='s'?3600:500);if(!q){$('qv').focus();return false}const o={[u]:q},w=$('kl').hidden?0:val('kv',500);if(w){o.kg=w;kg[cur]=w;save()}addSet(today(),cur,o);return true};
-const BEL=new Set([...W.lower.p[3].m,...W.upper.p[3].m,'stcrunch','crunch','reverse','raise','deadbug','plank','bicycle','climber','side','flutter']);
 $('sv').onclick=()=>{arm();if(!logNow())return;beep(880,.2);if(unit(cur)!='min')restEnd=performance.now()+60000;panel()};$('rx').onclick=()=>{restEnd=0;$('rest').hidden=true};
 $('ss').onclick=e=>{const b=e.target.closest('[data-rm]');if(b){rmSet(today(),cur,+b.dataset.rm);panel()}};
 const nud=(n,d,hi)=>{$(n).value=Math.min(hi,Math.max(0,(val(n,hi)||0)+d))||''};$('km').onclick=()=>nud('kv',-1,500);$('kp').onclick=()=>nud('kv',1,500);const qs=()=>unit(cur)=='s'?5:1;$('qm').onclick=()=>nud('qv',-qs(),3600);$('qp').onclick=()=>nud('qv',qs(),3600);
@@ -84,7 +90,7 @@ function learn(id){mode='learn';show();set3d(id);const e=X[id],i=ids.indexOf(id)
 function begin(sec=0){arm();steps=build();mode='work';play=true;slow=false;wake(true);show();step(steps.findIndex(s=>s.sec==sec))}
 function step(i){si=i;const s=steps[i],P=parts();
  if(!s){mode='done';play=true;set3d('jack');wake(false);$('time').textContent='';$('st').textContent='Workout complete';$('nm').textContent='Well done!';$('pos').textContent='';$('pb').style.width='100%';
-  $('txt').innerHTML='<p style="margin-top:10px">Drink some water and eat a meal with protein in the next couple of hours. '+(ab?'':`Next time, do ${sel=='lower'?'upper':'lower'} body.`)+'</p>';say('Workout complete. Well done.');labels();return}
+  $('txt').innerHTML='<p style="margin-top:10px">Drink some water and have protein with your next meal. '+(ab||sel=='belly'?'':`Next time, do ${sel=='lower'?'upper':'lower'} body.`)+'</p>';say('Workout complete. Well done.');labels();return}
  if(cur!=s.id||!Stage.ok||si==0)set3d(s.id);else turn(false);left=s.s;lastS=s.s;half=false;play=true;pace='';const e=X[cur],g=P[s.sec];$('nm').textContent=e.name;
  $('st').textContent={ready:'Get ready',cardio:'Treadmill',work:'Go',rest:s.n?`Rest, then set ${s.n} of ${sets}`:'Up next',setup:'Set up your weight. Up next',set:`Set ${s.n} of ${sets}`}[s.k];
  $('time').textContent=s.k=='set'?e.reps.match(/\d+( to \d+)?/)[0].replace(' to ','–'):mm(s.s);$('pos').textContent=g.n+(s.of>1?`, ${s.r} of ${s.of}`:'');$('txt').innerHTML=text(e);
@@ -106,11 +112,11 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!mode)hom
 let mo=today().slice(0,7),pickd=today();
 function track(){const T=today(),all=Log.all(),mon=dt(T);mon.setDate(mon.getDate()-(mon.getDay()+6)%7);const wk=[];for(let i=0;i<7;i++){wk.push(iso(mon));mon.setDate(mon.getDate()+1)}
  const k=wk.map(kind),mc=[...new Set(all.filter(o=>o.t=='x'&&o.d.startsWith(T.slice(0,7))).map(o=>o.d))].length;
- $('stats').innerHTML=[[k.filter(x=>x=='l').length,'Lower this week'],[k.filter(x=>x=='u').length,'Upper this week'],[mc,mc==1?'Day this month':'Days this month']].map(([n,t])=>`<div><b>${n}</b><span>${t}</span></div>`).join('');
+ $('stats').innerHTML=[[k.filter(x=>x=='l').length,'Lower this week'],[k.filter(x=>x=='u').length,'Upper this week'],[wk.filter(d=>[...BEL].some(id=>on(d,id))).length,'Days with belly work this week'],[mc,mc==1?'Day this month':'Days this month']].map(([n,t])=>`<div><b>${n}</b><span>${t}</span></div>`).join('');
  const l=lastOf(),sg=suggest();$('next').textContent=!l?'Start with lower body, your main goal. Log your first set and it shows up here.':l[0]==T?`${l[1]=='l'?'Lower':'Upper'} body logged today. Next time, do ${sg} body.`:`Last: ${l[1]=='l'?'lower':'upper'} body, ${nice(l[0])}. Next, do ${sg} body.`;
  /* month */
  const f=dt(mo+'-01'),off=(f.getDay()+6)%7,n=new Date(f.getFullYear(),f.getMonth()+1,0).getDate();$('mt').textContent=f.toLocaleDateString(undefined,{month:'long',year:'numeric'});$('mn').disabled=mo>=T.slice(0,7);$('mn').style.opacity=$('mn').disabled?.3:1;
- $('cal').innerHTML=['M','T','W','T','F','S','S'].map(d=>`<span>${d}</span>`).join('')+'<i></i>'.repeat(off)+Array.from({length:n},(_,i)=>{const d=mo+'-'+String(i+1).padStart(2,'0'),c=kind(d);return`<button data-d="${d}" class="${c}" aria-pressed="${d==pickd}" ${d>T?'disabled':''} aria-label="${nice(d)}${c?', '+{l:'lower body',u:'upper body',o:'other exercise'}[c]:''}">${i+1}<small>${{l:'Low',u:'Up',o:'•'}[c]||''}</small></button>`}).join('');
+ $('cal').innerHTML=['M','T','W','T','F','S','S'].map(d=>`<span>${d}</span>`).join('')+'<i></i>'.repeat(off)+Array.from({length:n},(_,i)=>{const d=mo+'-'+String(i+1).padStart(2,'0'),c=kind(d);return`<button data-d="${d}" class="${c}" aria-pressed="${d==pickd}" ${d>T?'disabled':''} aria-label="${nice(d)}${c?', '+{l:'lower body',u:'upper body',b:'belly',o:'other exercise'}[c]:''}">${i+1}<small>${{l:'Low',u:'Up',b:'Belly',o:'•'}[c]||''}</small></button>`}).join('');
  /* one day */
  $('dt').textContent=nice(pickd,{weekday:'long',day:'numeric',month:'long'});const ds=all.filter(o=>o.t=='x'&&o.d==pickd).sort((a,b)=>IDS.indexOf(a.ex)-IDS.indexOf(b.ex));
  $('de').innerHTML=ds.length?ds.map(o=>`<div class="ent"><b>${X[o.ex].name}</b><div class="sets">${o.sets.map((s,i)=>`<button data-del="${o.ex}" data-i="${i}" aria-label="Remove ${fmt(s)}">${fmt(s)}</button>`).join('')}</div></div>`).join(''):'<p class="mute">Nothing logged on this day.</p>';
@@ -128,7 +134,7 @@ function line(s,p,k){const w=s.clientWidth||240,h=120,x0=6,x1=w-6,t=p.map(o=>+dt
 const step1=d=>{const f=dt(mo+'-01');f.setMonth(f.getMonth()+d);mo=iso(f).slice(0,7);track()};$('mp').onclick=()=>step1(-1);$('mn').onclick=()=>step1(1);
 $('cal').onclick=e=>{const b=e.target.closest('[data-d]');if(b){pickd=b.dataset.d;track();$('cal').querySelector(`[data-d="${pickd}"]`).focus({preventScroll:true})}};
 $('de').onclick=e=>{const b=e.target.closest('[data-del]');if(b)rmSet(pickd,b.dataset.del,+b.dataset.i)};
-$('ax').innerHTML=[['Lower body',W.lower.p[2].m],['Upper body',W.upper.p[2].m],['Belly',[...W.lower.p[3].m,...W.upper.p[3].m]],['Walking',['tread','incline','easy']],['Swaps',['goblet','curtsy','abd','stepup','pushup']]].map(([n,m])=>`<optgroup label="${n}">${m.map(id=>`<option value="${id}">${X[id].name}</option>`).join('')}</optgroup>`).join('');
+$('ax').innerHTML=[['Lower body',W.lower.p[2].m],['Upper body',W.upper.p[2].m],['Belly fat burner',[...BEL]],['Walking',['tread','incline','easy']],['Swaps',['goblet','curtsy','abd','stepup','pushup']]].map(([n,m])=>`<optgroup label="${n}">${m.map(id=>`<option value="${id}">${X[id].name}</option>`).join('')}</optgroup>`).join('');
 const axs=()=>{const u=unit($('ax').value);$('arl').textContent=UN[u];$('akl').hidden=u!='r'};$('ax').onchange=axs;axs();
 $('addf').onsubmit=e=>{e.preventDefault();const id=$('ax').value,u=unit(id),q=val('ar',3600),w=u=='r'?val('ak',500):0;if(!q){$('ar').focus();return}addSet(pickd,id,w?{[u]:q,kg:w}:{[u]:q})};
 $('md').value=$('md').max=today();$('mf').onsubmit=e=>{e.preventDefault();const d=$('md').value,o={t:'m',d};if(!/^\d{4}-\d\d-\d\d$/.test(d)||d>today()){$('mm').textContent='Choose today or an earlier date.';return}for(const[i,k,h]of[['mw','waist',300],['mh','hips',300],['mk','weight',400]]){const q=val(i,h);if(q)o[k]=q}if(!(o.waist||o.hips||o.weight)){$('mm').textContent='Enter at least one number.';return}const old=Log.get('m-'+d);$('mm').textContent=Log.put('m-'+d,{...old,...o})?'Saved.':'Could not save on this phone. Copy your data below.';for(const i of['mw','mh','mk'])$(i).value=''};
@@ -142,8 +148,8 @@ function tick(now){requestAnimationFrame(tick);const real=Math.max(0,now-prev),d
   put('cue',cue);put('br',cd?'':q[1]);if(cd&&pace!=cue){pace=cue;say(cue.replace('km/h','kilometres per hour').replace('%',' percent'));beep(700,.3)}
   if(s&&s.k!='set'&&play){left-=real/1000;const c=Math.max(0,Math.ceil(left));if(c!=lastS){lastS=c;$('time').textContent=mm(c);if(c<4&&c>0)beep(520)}
    if(X[cur].half&&s.k=='work'&&!half&&left<=s.s/2){half=true;turn(true);beep(700,.3);say('Switch sides');$('st').textContent='Switch sides'}
-   $('pb').style.width=(si+1-Math.max(0,left)/s.s)/steps.length*100+'%';if(left<=0){s.fin=1;if(s.k=='cardio'&&!on(today(),s.id))addSet(today(),s.id,{min:Math.round(s.s/60)});step(si+1)}}else if(s)$('pb').style.width=(si+.5)/steps.length*100+'%';
- }else if(page=='today'&&scrollY<innerHeight*.8&&!document.hidden){const P=list(sel),m=(P.find(g=>g.kind=='lift')||P[1]).m,T=7000;if(!still)hist+=dt;const id=m[Math.floor(hist/T)%m.length];if(id!=tour)$('now').textContent=X[tour=id].name;Stage.draw(id,still?X[id].f[0][2]:hist%T,{pad:1.06})}}
+   $('pb').style.width=(si+1-Math.max(0,left)/s.s)/steps.length*100+'%';if(left<=0){s.fin=1;if(s.k=='cardio'&&!on(today(),s.id))addSet(today(),s.id,{min:Math.round(s.s/60)});if(s.k=='work'&&BEL.has(s.id)&&(parts()[s.sec].must||ab))addSet(today(),s.id,{s:s.s});step(si+1)}}else if(s)$('pb').style.width=(si+.5)/steps.length*100+'%';
+ }else if(page=='today'&&scrollY<innerHeight*.8&&!document.hidden){const P=list(sel),m=sel=='belly'?['sqknee','stcrunch','skater','btuck','rtwist','sidecr']:P.find(g=>g.kind=='lift').m,T=7000;if(!still)hist+=dt;const id=m[Math.floor(hist/T)%m.length];if(id!=tour)$('now').textContent=X[tour=id].name;Stage.draw(id,still?X[id].f[0][2]:hist%T,{pad:1.06})}}
 document.documentElement.style.setProperty('--th',`url(${window.THUMBS||'thumbs.webp'})`);
 if(!Stage.ok){for(const n of['hero','big'])$(n).innerHTML='<p style="padding:90px 20px;text-align:center">This browser can’t show the 3D demo. The written steps and timer still work.</p>'}
 home();lib();Log.on(()=>{home();if(page=='tracker')track();if(mode)panel()});go(location.hash.slice(1));Stage.mount($('hero'));requestAnimationFrame(tick);

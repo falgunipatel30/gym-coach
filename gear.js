@@ -41,7 +41,7 @@ const Gear=(()=>{
   cable(g,P){const x=P.p.Hips.x+.95;tower(g,x);return cable(g,mid,v(x-.02,2.0,0))},
   hanging(g,P){const c=mid(P);g.add(line(v(c.x,c.y,-.75),v(c.x,c.y,.75),.018,steel));for(const z of[-.75,.75])g.add(box(.09,c.y+.05,.09,dark,c.x,(c.y+.05)/2,z),box(.9,.05,.12,dark,c.x,.025,z))},
   goblet(g){const b=bell(1);g.add(b);return P=>b.position.copy(mid(P)).add(v(.03,-.03,0))},sumo(g){const b=bell(1);g.add(b);return P=>b.position.copy(mid(P)).add(v(0,-.10,0))},
-  pushup(g,P){crossBench(g,P,P.p.LeftHand.y-.028)},bclimb(g,P){crossBench(g,P,P.p.LeftHand.y-.028)},bplank(g,P){const e=P.p.LeftForeArm;bench(g,e.x-.34,e.x+.10,e.y-.036,1)},btuck(g,P){bench(g,P.p.Hips.x-.78,P.p.Hips.x+.10,P.p.Hips.y-.115)},
+  pushup(g,P){crossBench(g,P,P.p.LeftHand.y-.028)},bclimb(g,P){crossBench(g,P,P.p.LeftHand.y-.028)},bplank(g,P){const e=P.p.LeftForeArm;bench(g,e.x-.34,e.x+.10,e.y-.036,1)},rtwist(g,P){bench(g,P.p.Hips.x-.62,P.p.Hips.x+.12,P.p.Hips.y-.115)},btuck(g,P){bench(g,P.p.Hips.x-.78,P.p.Hips.x+.10,P.p.Hips.y-.115)},
   sham(g,P){const f=P.p[P.near+'Foot'];bench(g,f.x-.10,f.x+.75,f.y-.075,0,f.z)},
   stepup(g,P){const f=P.p[P.near+'Foot'];g.add(box(.46,f.y-.082,.62,pad,f.x+.05,(f.y-.082)/2),box(.462,.03,.622,red,f.x+.05,f.y-.10))},
   chop(g,P){const x=.12,z=-1.25;tower(g,x,z);return cable(g,mid,v(x,1.98,z+.24))},pallof(g,P){const x=.15,z=-1.25;tower(g,x,z);return cable(g,mid,v(x,1.18,z+.24))}
