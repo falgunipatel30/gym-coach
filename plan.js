@@ -5,6 +5,11 @@ const EQ={
  'Lower body machines':[['legp','Leg press'],['legc','Seated leg curl'],['lyc','Lying leg curl'],['legx','Leg extension'],['hipm','Hip abduction and adduction'],['smith','Smith machine'],['hyp','Back extension bench'],['calfm','Calf machine']],
  'Cables, weights and more':[['cable','Cable machine'],['db','Dumbbells'],['bb','Barbell'],['kb','Kettlebells'],['bench','Bench'],['bar','Pull-up bar'],['step','Step or box'],['abm','Ab crunch machine'],['mat','Exercise mat']]};
 const EQN=Object.fromEntries(Object.values(EQ).flat()),ALLEQ=Object.keys(EQN);
+/* order of the pictures in machines.webp (6 across), and what each one looks like or does */
+const EQP='tread xt bike latm rowm chestm pec shm apm prm legp legc lyc legx hipm smith hyp calfm cable db bb kb bench bar step abm mat'.split(' ');
+const EQD={tread:'Walk or run on a moving belt',xt:'Stand on two pedals and move the long handles',bike:'Sit and pedal',latm:'Pull a long bar down to your chest',rowm:'Sit, feet on a plate, pull a handle to your belly',chestm:'Sit and push two handles forward',pec:'Sit and close two arms in front of your chest',shm:'Sit and push two handles up',apm:'Kneel on a pad that helps lift you up',prm:'Rest your arms on a sloped pad and curl',
+ legp:'Lie back and push a big plate with your feet',legc:'Sit and pull a roller down with your heels',lyc:'Lie face down and lift a roller with your heels',legx:'Sit and lift a roller with your shins',hipm:'Sit with pads at your knees, open or close your legs',smith:'A bar that slides up and down on rails',hyp:'Lean over a sloped pad, ankles held, and rise up',calfm:'Pads on your shoulders, rise on your toes',
+ cable:'A tall tower with a cable and changeable handles',db:'Short weights, one for each hand',bb:'A long bar with round plates',kb:'A round weight with a handle on top',bench:'A padded bench',bar:'A high bar you hang from',step:'A low box or platform to step on',abm:'Sit and curl your chest down against weight',mat:'A soft mat on the floor'};
 const PRE={'Full gym':ALLEQ.filter(k=>k!='mat'),'Basic gym':['tread','bike','latm','rowm','chestm','legp','legc','legx','cable','db','bench'],'Only dumbbells':['db','bench'],'No equipment':[]};
 /* a space means "and", a bar means "or"; anything not listed needs nothing */
 const NEED={tread:'tread',easy:'tread',incline:'tread',xtrainer:'xt',bike:'bike',

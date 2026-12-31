@@ -61,7 +61,7 @@ function home(){const P=list(sel),q=P.map((g,i)=>g.kind=='lib'?0:Math.max(1,Math
 /* next exercise for the same muscle that this gym allows and the session does not use yet */
 function swapAt(i,k){const P=list(sel),g=P[i],s=g.sl[k],[part,label]=s.key.split('|'),all=SLOTS[part].find(q=>q[0]==label)[1].filter(have),used=new Set(P.flatMap(q=>q.sl?q.m:[]));let n=all.indexOf(g.m[k]);for(let t=0;t<all.length;t++){n=(n+1)%all.length;if(!used.has(all[n]))break}swap[s.key]=all[n];save();home();$('plan').querySelector(`[data-swap="${i}-${k}"]`)?.focus({preventScroll:true})}
 /* ---------- My machines */
-function gymList(){$('gl').innerHTML=Object.entries(EQ).map(([n,a])=>`<h3>${n}</h3><div class="eq">${a.map(([k,t])=>`<label><input type="checkbox" id="eq-${k}" data-eq="${k}" ${gym.has(k)?'checked':''}><span>${t}</span></label>`).join('')}</div>`).join('');gymCount()}
+function gymList(){$('gl').innerHTML=Object.entries(EQ).map(([n,a])=>`<h3>${n}</h3><div class="eq">${a.map(([k,t])=>`<label><input type="checkbox" id="eq-${k}" data-eq="${k}" ${gym.has(k)?'checked':''}><i style="background-position:${EQP.indexOf(k)%6*20}% ${Math.floor(EQP.indexOf(k)/6)*25}%"></i><span><b>${t}</b><small>${EQD[k]}</small></span></label>`).join('')}</div>`).join('');gymCount()}
 const gymCount=()=>{const n=IDS.filter(have).length;$('gc').textContent=`${gym.size} chosen. You can do ${n} of ${IDS.length} exercises.`};
 const openGym=()=>{gymList();$('gymd').showModal();$('gymd').scrollTop=0};
 $('gymb').onclick=openGym;$('gl').onchange=e=>{const k=e.target.dataset.eq;if(k){e.target.checked?gym.add(k):gym.delete(k);gymCount()}};
@@ -206,7 +206,7 @@ function tick(now){requestAnimationFrame(tick);const real=Math.max(0,now-prev),d
    if(X[cur].half&&s.k=='work'&&!half&&left<=s.s/2){half=true;turn(true);beep(700,.3);say('Switch sides');$('st').textContent='Switch sides'}
    $('pb').style.width=(si+1-Math.max(0,left)/s.s)/steps.length*100+'%';if(left<=0){if(s.k=='cardio')keepSet({min:Math.round(s.s/60)});if(s.k=='work')keepSet(doneOf(s,s.s));step(si+1)}}
  }else if(page=='body'&&!document.hidden){drawBody(now)}else if(page=='today'&&scrollY<innerHeight*.8&&!document.hidden){const P=list(sel),m=sel=='belly'?['sqknee','stcrunch','skater','btuck','rtwist','sidecr']:P.filter(g=>g.kind=='lift').flatMap(g=>g.m),T=7000;if(!still)hist+=dt;const id=m[Math.floor(hist/T)%m.length]||'bwsquat';if(id!=tour)$('now').textContent=X[tour=id].name;Stage.draw(id,still?X[id].f[0][2]:hist%T,{pad:1.06})}}
-document.documentElement.style.setProperty('--th',`url(${window.THUMBS||'thumbs.webp'})`);
+document.documentElement.style.setProperty('--mc',`url(${window.MACH||'machines.webp'})`);document.documentElement.style.setProperty('--th',`url(${window.THUMBS||'thumbs.webp'})`);
 if(!Stage.ok){for(const n of['hero','big'])$(n).innerHTML='<p style="padding:90px 20px;text-align:center">This browser can’t show the 3D demo. The written steps and timer still work.</p>'}
 home();lib();Log.on(()=>{home();if(page=='body')sheet();if(page=='tracker')track();if(mode)panel()});go(location.hash.slice(1));requestAnimationFrame(tick);
 /* keep a running session through a page update */
