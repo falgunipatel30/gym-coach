@@ -1,11 +1,11 @@
 /* Her training log. Saved on this phone straight away; inside Claude it is also saved to her private
    space in the page's database, so it follows her to other devices.
-   Items: x-<date>-<exercise> {t:'x',d,ex,sets:[{kg,r}|{s}|{min}]}   m-<date> {t:'m',d,waist,hips,weight} */
+   Items: x-<date>-<exercise> {t:'x',d,ex,sets:[{kg,r}|{s}|{min}], w:1 marks a warm-up or stretch}   m-<date> {t:'m',d,waist,hips,weight} */
 const Log=(()=>{
  const items=new Map(),pend=new Set(),subs=[];let col=null,state='phone';
  const num=(v,hi)=>{v=Number(v);return v>0&&v<=hi?Math.round(v*10)/10:undefined};
  const clean=(id,o)=>{if(!o||!/^\d{4}-\d\d-\d\d$/.test(o.d))return null;
-  if(o.t=='x'&&X[o.ex]&&Array.isArray(o.sets)&&id==`x-${o.d}-${o.ex}`)return{t:'x',d:o.d,ex:o.ex,sets:o.sets.slice(0,40).map(s=>{const q={};for(const[k,h]of[['kg',500],['r',500],['s',3600],['min',600]]){const n=num(s&&s[k],h);if(n)q[k]=n}return q}).filter(s=>s.r||s.s||s.min)};
+  if(o.t=='x'&&X[o.ex]&&Array.isArray(o.sets)&&id==`x-${o.d}-${o.ex}`)return{t:'x',d:o.d,ex:o.ex,sets:o.sets.slice(0,40).map(s=>{const q={};for(const[k,h]of[['kg',500],['r',500],['s',3600],['min',600]]){const n=num(s&&s[k],h);if(n)q[k]=n}if(s&&s.w)q.w=1;return q}).filter(s=>s.r||s.s||s.min)};
   if(o.t=='m'&&id=='m-'+o.d){const q={t:'m',d:o.d};for(const[k,h]of[['waist',300],['hips',300],['weight',400]]){const n=num(o[k],h);if(n)q[k]=n}return q}return null};
  const keep=()=>{try{localStorage.gymlog=JSON.stringify({items:Object.fromEntries(items),pend:[...pend]});return true}catch{return false}},tell=()=>subs.forEach(f=>f());
  try{const s=JSON.parse(localStorage.gymlog||'{}');for(const[k,o]of Object.entries(s.items||{})){const c=clean(k,o);if(c)items.set(k,c)}for(const k of s.pend||[])pend.add(String(k))}catch{}
