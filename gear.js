@@ -2,6 +2,7 @@
 const Gear=(()=>{
  const T=THREE,V=T.Vector3,v=(x,y,z)=>new V(x,y,z),m=(c,r=.6,k=.1)=>new T.MeshStandardMaterial({color:new T.Color(c).convertSRGBToLinear(),roughness:r,metalness:k});
  const steel=m('#aab0c0',.35,.6),dark=m('#343845',.6,.2),pad=m('#4d5366',.8),red=m('#ff3d62',.55),mat=m('#3c4258',.95),wallM=m('#2b2e3a',.95),belt=m('#20222b',.9),stripe=m('#3b3f4e',.9);
+ const ymat=m('#4a3a78',.95),dot=new T.SphereGeometry(1,12,10),ring=new T.RingGeometry(.97,1,64);
  const mesh=(g,M,p)=>{const o=new T.Mesh(g,M);if(p)o.position.copy(p);o.castShadow=o.receiveShadow=true;return o};
  const box=(w,h,d,M,x,y,z)=>mesh(new T.BoxGeometry(w,h,d),M,v(x,y,z||0));
  const unit=new T.CylinderGeometry(1,1,1,20),Y=v(0,1,0);
@@ -86,7 +87,12 @@ const Gear=(()=>{
  const MAT=new Set(['crunch','reverse','bicycle','raise','flutter','deadbug','plank','side','climber','bird','cat','bridge','child','flexor','fold']);
  function make(id,e){const g=new T.Group(),P=e.J0,up=[];if(e.map)return{g,floor:0,update(){},free(){}};g.floor=0;const a=B[id]&&B[id](g,P);if(a)up.push(a);
   if(e.bells)for(const s of['Left','Right']){const b=bell();g.add(b);up.push(P=>{b.position.copy(palm(P,s));b.quaternion.setFromUnitVectors(Y,grip(P,s))})}
+  if(e.yo){const xs=e.k.flatMap(k=>[k.h[0],k.RF[0],k.LF[0],k.RH[0]].concat(k.h[1]<.2&&k.t<-140?[k.h[0]-.68]:[],k.h[1]<.2&&k.t>-20?[k.h[0]+.62]:[])),x0=Math.min(...xs),x1=Math.max(...xs),c=(x0+x1)/2,wide=e.wide;const q=box(wide?.72:Math.max(1.9,x1-x0+.5),.012,wide?1.95:.70,ymat,wide?0:c,-.006);g.add(q);g.floor=-.012;
+   /* breath you can see: dots stream into or out of each nostril, rings spread when she hums */
+   const ds=[],N=9;for(const s of[1,-1])for(let i=0;i<N;i++){const M=new T.MeshBasicMaterial({transparent:true,depthWrite:false,toneMapped:false}),o=new T.Mesh(dot,M);o.visible=false;g.add(o);ds.push([s,i,o,M])}const rg=[0,1,2].map(i=>{const M=new T.MeshBasicMaterial({color:'#ffd27a',transparent:true,depthWrite:false,side:T.DoubleSide}),o=new T.Mesh(ring,M);o.visible=false;g.add(o);return[i,o,M]});
+   up.push((P,ms,p)=>{if(!p)return;for(const[s,i,o,M]of ds){const f=s>0?p.aR:p.aL,on=Math.abs(f);if(!(o.visible=on>.04))continue;const d=f>0?-1:1,t=((i/N+d*ms/1300)%1+1)%1,z=s*.0105;o.position.copy(P.pt('Head',v(-(z+s*t*.050),.043-t*.030-t*t*.05,.122+t*.17)));o.scale.setScalar(.0035+.0045*t);M.color.set(f>0?'#7fd0ff':'#ff8fa6');M.opacity=on*Math.sin(Math.PI*Math.min(1,t*.8+.2))*.95}
+    for(const[i,o,M]of rg){if(!(o.visible=p.hm>.05))continue;const t=(ms/1700+i/3)%1;o.position.copy(P.pt('Head',v(0,.03,.02)));o.quaternion.copy(P.q.Head);o.scale.setScalar(.13+t*.22);M.opacity=p.hm*(1-t)*.5}})}
   if(MAT.has(id)){const x=['LeftFoot','RightFoot','Head','LeftHand'].map(n=>P.p[n].x);const c=(Math.min(...x)+Math.max(...x))/2;const q=box(1.95,.014,.72,mat,c,-.007);g.add(q);g.floor=-.014}
-  return{g,floor:g.floor,update(P,ms){up.forEach(f=>f(P,ms||0))},free(){g.traverse(o=>o.geometry&&o.geometry!=unit&&o.geometry.dispose())}}}
+  return{g,floor:g.floor,update(P,ms,p){up.forEach(f=>f(P,ms||0,p))},free(){g.traverse(o=>o.geometry&&o.geometry!=unit&&o.geometry!=dot&&o.geometry!=ring&&o.geometry.dispose())}}}
  return{make,MAT};
 })();

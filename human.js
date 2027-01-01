@@ -20,12 +20,13 @@ const Human=(()=>{
   if(leg){c=LEG;rough=.7;float e=smoothstep(.004,.0,abs(P.y-(WAIST-.05)));c*=1.-.25*e;float side=smoothstep(.006,.004,abs(P.z-.012-.03*sin(P.y*3.)));if(P.y<WAIST-.052&&P.x*sign(P.x)>.1)c=mix(c,TRIM,.0*side);}
   if(top&&P.y>=WAIST){c=TOP;rough=.85;c*=1.-.18*smoothstep(1.07,1.03,scoop);if(vArm>.5)c*=1.-.2*smoothstep(.079,.081,slv);}
   if(P.y<=.115&&P.y>.085)c=TOP*.9;
- }else if(vPart<1.5){float q=length(vec2(ax-EYEX,P.y-EYEY));c=mix(vec3(.01),mix(vec3(.10,.045,.02),vec3(.82),smoothstep(.0056,.0064,q)),smoothstep(.0024,.0030,q));if(P.z<.09)c=vec3(.8);rough=.15;}
- else if(vPart<2.5){c=vec3(.012,.008,.007);}
+ }else if(vPart<1.5){float q=length(vec2(ax-EYEX,P.y-EYEY));c=mix(vec3(.01),mix(vec3(.10,.045,.02),vec3(.82),smoothstep(.0056,.0064,q)),smoothstep(.0024,.0030,q));if(P.z<.09)c=vec3(.8);rough=.15;if(uEye>.5){c=SKIN;rough=.62;c=mix(c,vec3(.05,.03,.025),smoothstep(.0021,.0007,abs(P.y-(EYEY-.0042+14.*(ax-EYEX)*(ax-EYEX)))));}}
+ else if(vPart<2.5){c=uEye>.5?SKIN*.97:vec3(.012,.008,.007);}
  else if(vPart<3.5){float a=atan(P.x,-(P.z-.02)),st=.5+.5*sin(a*70.+sin(P.y*60.)*1.2)*sin(a*31.+1.7);c=HAIR*(.55+.75*st);rough=.42;}
  else if(vPart<4.5){c=TRIM*.8;rough=.6;if(P.z>.075&&P.z<.13&&P.y>.045)c*=.72+.28*step(.45,fract(P.z*70.));}
  else if(vPart<5.5){c=vec3(.80);rough=.7;}
  else c=TRIM;
+ if(uYo>.5&&vPart>3.5&&vPart<5.5){c=mix(TOP,TRIM,.0)*.86;rough=.9;if(P.y>.088&&P.y<.096)c=TRIM;}
  if(uMap>.5&&vPart<.5){
   vec3 Q=vec3(ax,P.y,P.z);bool am=vArm>.6;float a1=9.,a2=9.,g=0.,d;vec3 fd=vec3(1.,0.,0.);
   //SHAPES
@@ -51,10 +52,10 @@ const Human=(()=>{
   const si=g.attributes.skinIndex.array,sw=g.attributes.skinWeight.array,arm=new Float32Array(n),isA=B.map(b=>/Arm|Hand/.test(b));
   for(let i=0;i<n;i++)for(let j=0;j<4;j++)if(isA[si[i*4+j]])arm[i]+=sw[i*4+j]/255;
   g.setAttribute('arm',new T.BufferAttribute(arm,1));g.setAttribute('hot',new T.BufferAttribute(new Float32Array(n),1));
-  const u={uHot:{value:0},uMap:{value:0},uDim:{value:0},uTime:{value:0},uScan:{value:-1},uG:{value:Anatomy.parts.map(()=>0)}},defs=o=>{Object.assign(o.uniforms,u);
-   o.vertexShader=o.vertexShader.replace('#include <common>','#include <common>\nattribute float part,arm,hot;varying float vPart,vArm,vHot;varying vec3 vRest;').replace('#include <begin_vertex>','#include <begin_vertex>\nvPart=part;vArm=arm;vHot=hot;vRest=position;');
+  const u={uHot:{value:0},uMap:{value:0},uDim:{value:0},uTime:{value:0},uScan:{value:-1},uBr:{value:new T.Vector2()},uYo:{value:0},uEye:{value:0},uG:{value:Anatomy.parts.map(()=>0)}},defs=o=>{Object.assign(o.uniforms,u);
+   o.vertexShader=o.vertexShader.replace('#include <common>','#include <common>\nuniform vec2 uBr;attribute float part,arm,hot;varying float vPart,vArm,vHot;varying vec3 vRest;').replace('#include <begin_vertex>','#include <begin_vertex>\nvPart=part;vArm=arm;vHot=hot;vRest=position;if(part<.5&&arm<.5&&position.z>.0){float bq=length((position-vec3(0.,1.035,.10))/vec3(.135,.115,.11)),cq=length((position-vec3(0.,1.20,.10))/vec3(.15,.10,.12));transformed+=vec3(0.,.15,1.)*.040*uBr.x*(1.-smoothstep(.15,1.,bq))+vec3(0.,.45,1.)*.022*uBr.y*(1.-smoothstep(.2,1.,cq));}');
    let f=paint;for(const k in C)f=f.replace(new RegExp('\\b'+k+'\\b','g'),col(C[k]));for(const k in N)f=f.replace(new RegExp('\\b'+k+'\\b','g'),N[k].toFixed(4));
-   o.fragmentShader=o.fragmentShader.replace('#include <common>',`#include <common>\nvarying float vPart,vArm,vHot;varying vec3 vRest;uniform float uMap,uDim,uTime,uScan,uG[${Anatomy.parts.length}];uniform float uHot;float gHot;float gR;float gG;float gH;float cp(vec3 p,vec3 a,vec3 b){vec3 d=b-a;return length(p-a-d*clamp(dot(p-a,d)/dot(d,d),0.,1.));}`).replace('#include <color_fragment>','gG=0.;gH=0.;'+f.replace('//SHAPES',Anatomy.glsl)+'gHot=hot;gR=rough;').replace('#include <roughnessmap_fragment>','float roughnessFactor=gR;').replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+   o.fragmentShader=o.fragmentShader.replace('#include <common>',`#include <common>\nvarying float vPart,vArm,vHot;varying vec3 vRest;uniform float uYo,uEye,uMap,uDim,uTime,uScan,uG[${Anatomy.parts.length}];uniform float uHot;float gHot;float gR;float gG;float gH;float cp(vec3 p,vec3 a,vec3 b){vec3 d=b-a;return length(p-a-d*clamp(dot(p-a,d)/dot(d,d),0.,1.));}`).replace('#include <color_fragment>','gG=0.;gH=0.;'+f.replace('//SHAPES',Anatomy.glsl)+'gHot=hot;gR=rough;').replace('#include <roughnessmap_fragment>','float roughnessFactor=gR;').replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
  if(uMap>.5){vec3 X=dFdx(-vViewPosition),Y=dFdy(-vViewPosition),R1=cross(Y,normal),R2=cross(normal,X);float D=dot(X,R1)*faceDirection;vec3 G=sign(D)*(dFdx(gH)*R1+dFdy(gH)*R2);normal=normalize(abs(D)*normal-G*1.25);}`).replace('#include <emissivemap_fragment>',`totalEmissiveRadiance+=${col(C.GLOW)}*gHot*.38;if(uMap>.5){float fr=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);totalEmissiveRadiance+=vec3(.16,.24,.55)*fr*(.55+.8*uDim)+${col(C.GLOW)}*gG*(.42+.5*fr);}`)};
   const mat=new T.MeshStandardMaterial({side:T.DoubleSide});mat.onBeforeCompile=defs;
   const mesh=new T.SkinnedMesh(g,mat),bones=B.map(()=>{const b=new T.Bone();b.matrixAutoUpdate=false;return b});
